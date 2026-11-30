@@ -1,6 +1,7 @@
 ﻿'use strict';
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
+const fehler         = require('../../lib/fehlerMeldung');
 const { rohZuId, idZuRoh } = require('../../lib/utils.js');
 
 // Was der Steuer-DP fuer auf, stop und zu sendet - siehe _befehl. Die Vorgabe sind die
@@ -131,6 +132,7 @@ class CurtainMotorDevice extends BaseTuyaDevice {
   }
 
   async _onDeleted() {
+    fehler.aufraeumen(this);
     clearTimeout(this._faultAlarmTimer);
   }
 
@@ -299,13 +301,12 @@ class CurtainMotorDevice extends BaseTuyaDevice {
               if (this.getCapabilityValue('alarm_generic') === true) {
                 this._faultAlarmConfirmed = true;
                 this._triggerFault.trigger(this, { fault_code: String(value) }).catch(() => {});
-                this.homey.notifications.createNotification({
-                  excerpt: `${this.getName()}: ${this.homey.__('notifications.faultAlarm')}`,
-                }).catch(() => {});
+                fehler.fehlerBestaetigt(this, null);
               }
             }, debounceMs);
           }
           if (prevAlarm && !isAlarm) {
+            fehler.fehlerVorbei(this);
             clearTimeout(this._faultAlarmTimer);
             this._faultAlarmConfirmed = false;
           }

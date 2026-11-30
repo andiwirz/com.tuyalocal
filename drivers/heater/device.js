@@ -1,6 +1,7 @@
 ﻿'use strict';
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
+const fehler         = require('../../lib/fehlerMeldung');
 
 const DEBOUNCE_MS = 300;
 
@@ -138,6 +139,7 @@ class HeaterDevice extends BaseTuyaDevice {
   }
 
   async _onDeleted() {
+    fehler.aufraeumen(this);
     clearTimeout(this._faultAlarmTimer);
     for (const t of this._debounceTimers.values()) clearTimeout(t);
   }
@@ -191,14 +193,13 @@ class HeaterDevice extends BaseTuyaDevice {
             if (this.getCapabilityValue('alarm_generic') === true) {
               this._faultAlarmConfirmed = true;
               this._triggerFaultOn.trigger(this, { fault_code: faultCode }).catch(() => {});
-              this.homey.notifications.createNotification({
-                excerpt: `${this.getName()}: ${this.homey.__('notifications.faultAlarm')}`,
-              }).catch(() => {});
+              fehler.fehlerBestaetigt(this, 'onoff');
             }
           }, debounceMs);
         }
 
         if (prevActive && !isActive) {
+          fehler.fehlerVorbei(this);
           clearTimeout(this._faultAlarmTimer);
           this._faultAlarmConfirmed = false;
         }
@@ -241,6 +242,7 @@ class HeaterDevice extends BaseTuyaDevice {
       }
 
       await this._applyCapability(entry.capability, converted);
+      if (entry.capability === 'onoff') fehler.schaltzustandGemeldet(this, converted);
     }
 
     if (changed) {

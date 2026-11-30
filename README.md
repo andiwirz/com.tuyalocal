@@ -174,6 +174,18 @@ homey app install
 
 ## Device Settings
 
+### Fault Notifications in the Timeline
+
+Air Conditioner, Heater, Heat Pump, Smart Plug, Curtain Motor and EV Charger write a timeline entry when the fault DP (`dp_fault`) reports a fault that lasts longer than a few seconds. Since 1.0.292 the device setting **Fault notifications in the timeline** (`fault_notification`) decides when:
+
+| Value | Behaviour |
+|---|---|
+| **Always** (default) | Every fault, as before |
+| **Only while switched on** | Faults while the device is off are left out — for example a pool heat pump that reports no water flow every night while the filter pump stands still. If a fault is still there 5 s after switching on, the entry is written then. Not offered on Curtain Motor and EV Charger |
+| **Never** | No timeline entries |
+
+The alarm tile and the *fault alarm triggered* flow card are not affected — with **Never**, a flow can send its own notification under any conditions you like.
+
 ### Dehumidifier
 
 #### Connection

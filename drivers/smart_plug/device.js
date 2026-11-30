@@ -1,6 +1,7 @@
 ﻿'use strict';
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
+const fehler         = require('../../lib/fehlerMeldung');
 
 // Maps settings keys → Homey capabilities.
 // settable: false = read-only, no capability listener registered.
@@ -265,6 +266,7 @@ class SmartPlugDevice extends BaseTuyaDevice {
   }
 
   async _onDeleted() {
+    fehler.aufraeumen(this);
     clearTimeout(this._faultAlarmTimer);
   }
 
@@ -418,20 +420,22 @@ class SmartPlugDevice extends BaseTuyaDevice {
               this._faultAlarmConfirmed = true;
               const faultCode = typeof value === 'number' ? value : 1;
               this._triggerFaultOn.trigger(this, { fault_code: faultCode }).catch(() => {});
-              this.homey.notifications.createNotification({
-                excerpt: `${this.getName()}: ${this.homey.__('notifications.faultAlarm')}`,
-              }).catch(() => {});
+              fehler.fehlerBestaetigt(this, 'onoff');
             }
           }, debounceMs);
         }
 
         if (prevAlarm && !converted) {
+          fehler.fehlerVorbei(this);
           clearTimeout(this._faultAlarmTimer);
           this._faultAlarmConfirmed = false;
         }
       } else {
         await this.setCapabilityValue(entry.capability, converted).catch(() => {});
-        if (entry.settingKey === 'dp_switch') this._steckdoseGewechselt(1, converted);
+        if (entry.settingKey === 'dp_switch') {
+          this._steckdoseGewechselt(1, converted);
+          fehler.schaltzustandGemeldet(this, converted);
+        }
       }
     }
 

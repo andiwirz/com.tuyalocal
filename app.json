@@ -19082,6 +19082,42 @@
               }
             },
             {
+              "id": "fault_notification",
+              "type": "dropdown",
+              "label": {
+                "en": "Fault notifications in the timeline",
+                "de": "Fehler in der Timeline"
+              },
+              "value": "always",
+              "values": [
+                {
+                  "id": "always",
+                  "label": {
+                    "en": "Always",
+                    "de": "Immer"
+                  }
+                },
+                {
+                  "id": "when_on",
+                  "label": {
+                    "en": "Only while switched on",
+                    "de": "Nur wenn eingeschaltet"
+                  }
+                },
+                {
+                  "id": "never",
+                  "label": {
+                    "en": "Never",
+                    "de": "Nie"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "A fault reported on the Fault DP writes an entry in the Homey timeline. \"Only while switched on\" skips faults while the device is off - for example a pool heat pump reporting no water flow at night - and writes the entry if the fault is still there 5 s after switching on. The fault flow card and the alarm tile work in every case.",
+                "de": "Ein Fehler auf dem Fehler-DP schreibt einen Eintrag in die Homey-Timeline. „Nur wenn eingeschaltet“ übergeht Fehler, solange das Gerät aus ist – etwa eine Pool-Wärmepumpe, die nachts keinen Wasserdurchfluss meldet –, und schreibt den Eintrag, wenn der Fehler 5 s nach dem Einschalten noch ansteht. Die Fehler-Flowkarte und die Alarm-Kachel funktionieren in jedem Fall."
+              }
+            },
+            {
               "id": "dp_relay_status",
               "type": "number",
               "label": {
@@ -19994,6 +20030,42 @@
               "hint": {
                 "en": "DP number for fault / error bitmap. Common: 20. Set to 0 to disable.",
                 "de": "DP-Nummer für den Fehler-Bitmap. Üblich: 20. 0 = deaktivieren."
+              }
+            },
+            {
+              "id": "fault_notification",
+              "type": "dropdown",
+              "label": {
+                "en": "Fault notifications in the timeline",
+                "de": "Fehler in der Timeline"
+              },
+              "value": "always",
+              "values": [
+                {
+                  "id": "always",
+                  "label": {
+                    "en": "Always",
+                    "de": "Immer"
+                  }
+                },
+                {
+                  "id": "when_on",
+                  "label": {
+                    "en": "Only while switched on",
+                    "de": "Nur wenn eingeschaltet"
+                  }
+                },
+                {
+                  "id": "never",
+                  "label": {
+                    "en": "Never",
+                    "de": "Nie"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "A fault reported on the Fault DP writes an entry in the Homey timeline. \"Only while switched on\" skips faults while the device is off - for example a pool heat pump reporting no water flow at night - and writes the entry if the fault is still there 5 s after switching on. The fault flow card and the alarm tile work in every case.",
+                "de": "Ein Fehler auf dem Fehler-DP schreibt einen Eintrag in die Homey-Timeline. „Nur wenn eingeschaltet“ übergeht Fehler, solange das Gerät aus ist – etwa eine Pool-Wärmepumpe, die nachts keinen Wasserdurchfluss meldet –, und schreibt den Eintrag, wenn der Fehler 5 s nach dem Einschalten noch ansteht. Die Fehler-Flowkarte und die Alarm-Kachel funktionieren in jedem Fall."
               }
             }
           ]
@@ -22418,6 +22490,42 @@
               }
             },
             {
+              "id": "fault_notification",
+              "type": "dropdown",
+              "label": {
+                "en": "Fault notifications in the timeline",
+                "de": "Fehler in der Timeline"
+              },
+              "value": "always",
+              "values": [
+                {
+                  "id": "always",
+                  "label": {
+                    "en": "Always",
+                    "de": "Immer"
+                  }
+                },
+                {
+                  "id": "when_on",
+                  "label": {
+                    "en": "Only while switched on",
+                    "de": "Nur wenn eingeschaltet"
+                  }
+                },
+                {
+                  "id": "never",
+                  "label": {
+                    "en": "Never",
+                    "de": "Nie"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "A fault reported on the Fault DP writes an entry in the Homey timeline. \"Only while switched on\" skips faults while the device is off - for example a pool heat pump reporting no water flow at night - and writes the entry if the fault is still there 5 s after switching on. The fault flow card and the alarm tile work in every case.",
+                "de": "Ein Fehler auf dem Fehler-DP schreibt einen Eintrag in die Homey-Timeline. „Nur wenn eingeschaltet“ übergeht Fehler, solange das Gerät aus ist – etwa eine Pool-Wärmepumpe, die nachts keinen Wasserdurchfluss meldet –, und schreibt den Eintrag, wenn der Fehler 5 s nach dem Einschalten noch ansteht. Die Fehler-Flowkarte und die Alarm-Kachel funktionieren in jedem Fall."
+              }
+            },
+            {
               "id": "dp_countdown_timer",
               "type": "number",
               "label": {
@@ -24372,6 +24480,42 @@
               }
             },
             {
+              "id": "fault_notification",
+              "type": "dropdown",
+              "label": {
+                "en": "Fault notifications in the timeline",
+                "de": "Fehler in der Timeline"
+              },
+              "value": "always",
+              "values": [
+                {
+                  "id": "always",
+                  "label": {
+                    "en": "Always",
+                    "de": "Immer"
+                  }
+                },
+                {
+                  "id": "when_on",
+                  "label": {
+                    "en": "Only while switched on",
+                    "de": "Nur wenn eingeschaltet"
+                  }
+                },
+                {
+                  "id": "never",
+                  "label": {
+                    "en": "Never",
+                    "de": "Nie"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "A fault reported on the Fault DP writes an entry in the Homey timeline. \"Only while switched on\" skips faults while the device is off - for example a pool heat pump reporting no water flow at night - and writes the entry if the fault is still there 5 s after switching on. The fault flow card and the alarm tile work in every case.",
+                "de": "Ein Fehler auf dem Fehler-DP schreibt einen Eintrag in die Homey-Timeline. „Nur wenn eingeschaltet“ übergeht Fehler, solange das Gerät aus ist – etwa eine Pool-Wärmepumpe, die nachts keinen Wasserdurchfluss meldet –, und schreibt den Eintrag, wenn der Fehler 5 s nach dem Einschalten noch ansteht. Die Fehler-Flowkarte und die Alarm-Kachel funktionieren in jedem Fall."
+              }
+            },
+            {
               "id": "dp_power_level",
               "type": "number",
               "label": {
@@ -24969,6 +25113,35 @@
               "hint": {
                 "en": "DP for motor fault bitmap. Zemismart v1: DP 10, v2: DP 12. 0 = disabled.",
                 "de": "DP für Motorfehler-Bitmap. Zemismart v1: DP 10, v2: DP 12. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "fault_notification",
+              "type": "dropdown",
+              "label": {
+                "en": "Fault notifications in the timeline",
+                "de": "Fehler in der Timeline"
+              },
+              "value": "always",
+              "values": [
+                {
+                  "id": "always",
+                  "label": {
+                    "en": "Always",
+                    "de": "Immer"
+                  }
+                },
+                {
+                  "id": "never",
+                  "label": {
+                    "en": "Never",
+                    "de": "Nie"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "A fault reported on the Fault DP writes an entry in the Homey timeline. \"Never\" leaves that to your flows - the fault flow card and the alarm tile work in every case.",
+                "de": "Ein Fehler auf dem Fehler-DP schreibt einen Eintrag in die Homey-Timeline. „Nie“ überlässt das den eigenen Flows – die Fehler-Flowkarte und die Alarm-Kachel funktionieren in jedem Fall."
               }
             }
           ]
@@ -27829,6 +28002,35 @@
               "hint": {
                 "en": "DP for the 16-bit fault bitmap (default: 10). Exposes both an alarm and the raw code so it can be matched against the manufacturer's fault table. Set to 0 to disable.",
                 "de": "DP für das 16-Bit-Fehler-Bitmap (Standard: 10). Liefert sowohl einen Alarm als auch den Rohcode, damit er mit der Fehlertabelle des Herstellers abgeglichen werden kann. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "fault_notification",
+              "type": "dropdown",
+              "label": {
+                "en": "Fault notifications in the timeline",
+                "de": "Fehler in der Timeline"
+              },
+              "value": "always",
+              "values": [
+                {
+                  "id": "always",
+                  "label": {
+                    "en": "Always",
+                    "de": "Immer"
+                  }
+                },
+                {
+                  "id": "never",
+                  "label": {
+                    "en": "Never",
+                    "de": "Nie"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "A fault reported on the Fault DP writes an entry in the Homey timeline. \"Never\" leaves that to your flows - the fault flow card and the alarm tile work in every case.",
+                "de": "Ein Fehler auf dem Fehler-DP schreibt einen Eintrag in die Homey-Timeline. „Nie“ überlässt das den eigenen Flows – die Fehler-Flowkarte und die Alarm-Kachel funktionieren in jedem Fall."
               }
             },
             {

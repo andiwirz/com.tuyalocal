@@ -1,6 +1,7 @@
 ﻿'use strict';
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
+const fehler         = require('../../lib/fehlerMeldung');
 const { capitalize }  = require('../../lib/utils');
 
 // ── Universal pool / air-water heat pump driver ───────────────────────────────
@@ -175,6 +176,7 @@ class HeatPumpDevice extends BaseTuyaDevice {
   }
 
   async _onDeleted() {
+    fehler.aufraeumen(this);
     clearTimeout(this._faultAlarmTimer);
     for (const w of this._blockWarter || []) clearTimeout(w.timer);
   }
@@ -475,6 +477,7 @@ class HeatPumpDevice extends BaseTuyaDevice {
 
         case 'switch': {
           await this.setCapabilityValue('onoff', Boolean(value)).catch(() => {});
+          fehler.schaltzustandGemeldet(this, Boolean(value));
           break;
         }
 
@@ -576,13 +579,12 @@ class HeatPumpDevice extends BaseTuyaDevice {
               if (this.getCapabilityValue('alarm_generic') === true) {
                 this._faultAlarmConfirmed = true;
                 this._triggerFault.trigger(this, { fault_code: String(value) }).catch(() => {});
-                this.homey.notifications.createNotification({
-                  excerpt: `${this.getName()}: ${this.homey.__('notifications.faultAlarm')}`,
-                }).catch(() => {});
+                fehler.fehlerBestaetigt(this, 'onoff');
               }
             }, debounceMs);
           }
           if (prevAlarm && !isAlarm) {
+            fehler.fehlerVorbei(this);
             clearTimeout(this._faultAlarmTimer);
             this._faultAlarmConfirmed = false;
           }

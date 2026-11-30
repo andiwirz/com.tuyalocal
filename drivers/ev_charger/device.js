@@ -1,6 +1,7 @@
 'use strict';
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
+const fehler         = require('../../lib/fehlerMeldung');
 
 const DEBOUNCE_MS = 300;
 
@@ -389,6 +390,7 @@ class EvChargerDevice extends BaseTuyaDevice {
   }
 
   async _onDeleted() {
+    fehler.aufraeumen(this);
     clearTimeout(this._faultAlarmTimer);
     clearTimeout(this._currentDebounceTimer);
     clearTimeout(this._delayDebounceTimer);
@@ -1167,13 +1169,12 @@ class EvChargerDevice extends BaseTuyaDevice {
               if (this.getCapabilityValue('alarm_generic') === true) {
                 this._faultAlarmConfirmed = true;
                 this._triggerFaultOn.trigger(this, { fault_code: code }).catch(() => {});
-                this.homey.notifications.createNotification({
-                  excerpt: `${this.getName()}: ${this.homey.__('notifications.faultAlarm')}`,
-                }).catch(() => {});
+                fehler.fehlerBestaetigt(this, null);
               }
             }, 5000);
           }
           if (prevAlarm && !isAlarm) {
+            fehler.fehlerVorbei(this);
             clearTimeout(this._faultAlarmTimer);
             this._faultAlarmConfirmed = false;
           }
