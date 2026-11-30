@@ -410,7 +410,7 @@ class HeaterDriver extends Homey.Driver {
 
     // ── Work-state DP ─────────────────────────────────────────────────────────
     // Detect a DP whose current value indicates active/idle heating state.
-    const WORK_STATES = new Set(['heating', 'no_heating', 'standby', 'idle']);
+    const WORK_STATES = new Set(['heating', 'no_heating', 'working', 'standby', 'idle']);
     const workEntry   = enumDps.find(
       (d) => WORK_STATES.has(String(d.val).toLowerCase()) && d.dp !== dp_mode,
     );

@@ -22468,8 +22468,8 @@
               "max": 255,
               "step": 1,
               "hint": {
-                "en": "Read-only DP reporting heating/idle state (e.g. DP 11: \"heating\" or \"no_heating\"). 0 = disabled.",
-                "de": "Nur-Lese-DP für Heizstatus (z.B. DP 11: \"heating\" oder \"no_heating\"). 0 = deaktiviert."
+                "en": "Read-only DP reporting heating/idle state (e.g. DP 11: \"heating\" / \"no_heating\" or \"working\" / \"standby\"). \"heating\" and \"working\" count as heating. 0 = disabled.",
+                "de": "Nur-Lese-DP für Heizstatus (z.B. DP 11: \"heating\" / \"no_heating\" oder \"working\" / \"standby\"). \"heating\" und \"working\" gelten als heizend. 0 = deaktiviert."
               }
             }
           ]

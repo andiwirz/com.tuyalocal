@@ -6,6 +6,16 @@ const DEBOUNCE_MS = 300;
 
 // target_temperature, measure_temperature and alarm_generic (fault) are
 // handled manually in _handleDps so that temp_divisor is applied correctly.
+
+// "Heizt gerade": die Geraete nennen das verschieden. Gemeldet: "heating"/"no_heating"
+// und, an einem Fuave Bergen 2500, "working"/"standby" (work_state, DP 11). Bis 1.0.290
+// galt nur "heating", und die Kachel blieb dort immer aus - samt den Triggern.
+const AKTIV_WERTE = new Set(['heating', 'working']);
+function heiztGerade(v) {
+  if (v === true || v === 1) return true;
+  return AKTIV_WERTE.has(String(v).toLowerCase());
+}
+
 const DP_PROFILE = [
   { settingKey: 'dp_onoff',           capability: 'onoff',           transform: (v) => Boolean(v),  settable: true  },
   { settingKey: 'dp_mode',            capability: 'mode',            transform: (v) => String(v),   settable: true  },
@@ -14,8 +24,8 @@ const DP_PROFILE = [
   { settingKey: 'dp_child_lock',      capability: 'child_lock',      transform: (v) => Boolean(v),  settable: true  },
   { settingKey: 'dp_countdown_timer', capability: 'countdown_timer', transform: (v) => String(v),   settable: true  },
   { settingKey: 'dp_countdown_left',  capability: 'countdown_left',  transform: (v) => Number(v),   settable: false },
-  // Work state: "heating" = true, anything else (e.g. "no_heating") = false
-  { settingKey: 'dp_work_state',      capability: 'heater_active',   transform: (v) => String(v).toLowerCase() === 'heating', settable: false },
+  // Work state: "heating" / "working" = true, anything else (e.g. "no_heating", "standby") = false
+  { settingKey: 'dp_work_state',      capability: 'heater_active',   transform: heiztGerade, settable: false },
 ];
 
 // Welche Enum-Capability ihre erlaubten Werte aus welcher Einstellung bezieht.
@@ -275,3 +285,5 @@ class HeaterDevice extends BaseTuyaDevice {
 }
 
 module.exports = HeaterDevice;
+// Fuer Tests - Homey liest nur den Export selbst.
+module.exports.heiztGerade = heiztGerade;
