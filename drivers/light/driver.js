@@ -47,6 +47,14 @@ function fremdeDpsAbschalten(spec, ergebnis, geraten) {
   }
 }
 
+// Die Skalen von Helligkeit und Farbtemperatur stehen in der Spezifikation. Geraten
+// aus dem Wert beim Hinzufuegen, wurde eine Lichterkette mit 10-1000, die gerade auf
+// 117 stand, zu 0-255 - und 100 % in Homey waren ein Viertel ihrer Helligkeit.
+const BEREICHE = {
+  dp_brightness: { max: 'brightness_max' },
+  dp_color_temp: { max: 'color_temp_max' },
+};
+
 class LightDriver extends Homey.Driver {
   async onInit() {
     this.log('Light driver initialized');
@@ -76,6 +84,13 @@ class LightDriver extends Homey.Driver {
 
     this.homey.flow.getActionCard('light_refresh_device')
       .registerRunListener(async (args) => args.device.pollNow());
+  }
+
+  // Fuer "Update pickers on existing devices" (applyCloudValues in app.js):
+  // so bekommt eine schon gekoppelte Lampe die Skalen aus der Spezifikation, ohne sie
+  // neu hinzuzufuegen.
+  getCloudMaps() {
+    return { codeMap: CLOUD_CODE_MAP, enumValuesMap: {}, rangeMap: BEREICHE };
   }
 
   async onPair(session) {
@@ -132,7 +147,7 @@ class LightDriver extends Homey.Driver {
         if (Object.keys(collectedDps).length > 0) {
           detectedDps = this._detectDps(collectedDps);
           const geraten  = detectedDps;
-          const cloudDps = await detectViaCloud(this.homey, deviceId, CLOUD_CODE_MAP, (m) => this.log(m), {}, guessedDefaults(detectedDps, collectedDps), {},
+          const cloudDps = await detectViaCloud(this.homey, deviceId, CLOUD_CODE_MAP, (m) => this.log(m), {}, guessedDefaults(detectedDps, collectedDps), BEREICHE,
             { nachbearbeitung: (spec, ergebnis) => fremdeDpsAbschalten(spec, ergebnis, geraten) });
           if (Object.keys(cloudDps).length > 0) Object.assign(detectedDps, cloudDps);
         }
@@ -202,7 +217,10 @@ class LightDriver extends Homey.Driver {
     // Brightness: int DP in range 10–1000 or 0–255
     const brightnessEntry = intDps.find((d) => d.dp !== dp_onoff && d.val >= 0 && d.val <= 1000);
     const dp_brightness   = brightnessEntry?.dp ?? 3;
-    const brightness_max  = (brightnessEntry?.val ?? 1000) > 255 ? 1000 : 255;
+    // Ohne Cloud nur ein Anhalt: DP 22 ist bright_value_v2 (10-1000), DP 3 das alte
+    // bright_value (25-255). Ein Wert unter 256 sagt allein nichts - jede Lampe auf
+    // weniger als einem Viertel meldet einen.
+    const brightness_max  = (brightnessEntry?.val ?? 1000) > 255 || dp_brightness !== 3 ? 1000 : 255;
 
     // Color temp: int DP in range 0–1000 (different from brightness)
     const colorTempEntry  = intDps.find((d) => d.dp !== dp_onoff && d.dp !== dp_brightness && d.val >= 0 && d.val <= 1000);
@@ -213,9 +231,11 @@ class LightDriver extends Homey.Driver {
     const colorHexEntry = stringDps.find((d) => d.isHex);
     const dp_color      = colorHexEntry?.dp ?? 0;
 
-    // Detect color_mode string values
-    const whiteVal  = colorModeEntry ? String(colorModeEntry.val) : 'white';
-    const colorVal  = 'colour';
+    // Weiss heisst bei Tuya "white". Der gemeldete Wert ist nur der Modus, in dem die
+    // Lampe gerade steht - bis 1.0.290 wurde er als Weiss-Wert genommen, und eine Lampe
+    // auf Farbe bekam "colour" fuer beides. Er verraet nur die Schreibweise der Farbe.
+    const whiteVal  = 'white';
+    const colorVal  = String(colorModeEntry?.val).toLowerCase() === 'color' ? 'color' : 'colour';
 
     return {
       dp_onoff, dp_color_mode, dp_brightness, dp_color_temp, dp_color,

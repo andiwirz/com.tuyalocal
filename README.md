@@ -661,10 +661,10 @@ Older protocol uses DPs 1–5 instead of 20–24.
 
 | Setting | Description | Default |
 |---|---|---|
-| `brightness_max` | Maximum raw brightness value | 1000 |
-| `color_temp_max` | Maximum raw color temperature value | 1000 |
+| `brightness_max` | Maximum raw brightness value. Taken from the Tuya specification when Cloud Lookup is set up (also for lights already added: **Update pickers on existing devices**); otherwise 1000, or 255 for the old layout with brightness on DP 3. With 255 on a 10–1000 light, 100 % in Homey is only a quarter of its brightness | 1000 |
+| `color_temp_max` | Maximum raw color temperature value — from the specification like `brightness_max` | 1000 |
 | `color_temp_invert` | Enable if `0` = warm white and max = cool white | false |
-| `color_mode_white_val` | String the device uses for white/CCT mode | `white` |
+| `color_mode_white_val` | String the device uses for white/CCT mode. Up to 1.0.290, adding a light that was in colour mode at the time set this to `colour` as well, and Homey could no longer switch it to white; since 1.0.291 such a light is corrected to `white` when the app starts | `white` |
 | `color_mode_color_val` | String the device uses for color (HSV) mode | `colour` |
 
 #### Color Handling
@@ -3065,7 +3065,7 @@ Lookup credentials.
 | **Check local keys** | A local key changes every time the device is reset or re-paired in the Tuya app, and the symptom is a device that never connects again. Compares the stored key against your account. A device that is connected and delivering data on its current connection is left alone — its key demonstrably works. Keys are shown shortened, never in full |
 | **Check protocol versions** | The device is connected and answering on a different version than the settings say. Waits for the device to answer first, so it cannot save a version a device was merely stuck on |
 | **Check measurement scaling** | Readings that are 10× or 100× off, using the divisor Tuya declares rather than leaving you to work it out from the number |
-| **Update pickers on existing devices** | Mode and fan-speed lists that were seeded from whatever the device happened to report at pairing time, and numeric ranges with their decimal place and step. Never touches DP numbers — and reads every list from the DP your device is set to, so a mapping you corrected by hand gets that DP's list, not the one its code name would suggest. A DP set to `0` gets none |
+| **Update pickers on existing devices** | Mode and fan-speed lists that were seeded from whatever the device happened to report at pairing time, and numeric ranges with their decimal place and step — on lights, the brightness and colour-temperature scales. Never touches DP numbers — and reads every list from the DP your device is set to, so a mapping you corrected by hand gets that DP's list, not the one its code name would suggest. A DP set to `0` gets none |
 | **Find data points your device does not have** | Driver defaults written for one device family pointing at nothing on another. A DP is only reported when the specification does not list it **and** your device has never once reported it. Range limits such as `dp_light_dim_max` are numbers but not data points, and are left alone |
 
 ### Help

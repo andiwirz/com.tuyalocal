@@ -1,7 +1,7 @@
 {
   "1.0.291": {
-    "en": "Heaters: \"Heating\" now also turns on for heaters that report their state as working / standby (e.g. Fuave Bergen), and the started/stopped heating triggers fire for them.",
-    "de": "Heizungen: „Heizt“ geht jetzt auch bei Heizgeräten an, die ihren Zustand als working / standby melden (z. B. Fuave Bergen), und die Trigger „begann/hörte auf zu heizen“ lösen bei ihnen aus."
+    "en": "Heaters: \"Heating\" now also turns on for heaters that report their state as working / standby (e.g. Fuave Bergen), and the started/stopped heating triggers fire for them. Lights: adding a light that was in colour mode no longer breaks switching to white (lights already affected are corrected when the app starts), and the brightness scale now comes from the Tuya specification instead of the brightness at that moment - lights that only reached about a quarter of their brightness can be fixed with \"Update pickers on existing devices\" in the app settings.",
+    "de": "Heizungen: „Heizt“ geht jetzt auch bei Heizgeräten an, die ihren Zustand als working / standby melden (z. B. Fuave Bergen), und die Trigger „begann/hörte auf zu heizen“ lösen bei ihnen aus. Lichter: Eine Lampe, die beim Hinzufügen auf Farbe stand, lässt sich wieder auf Weiss schalten (betroffene Lampen werden beim App-Start korrigiert), und die Helligkeitsskala kommt aus der Tuya-Spezifikation statt aus der Helligkeit in diesem Moment – Lampen, die nur etwa ein Viertel ihrer Helligkeit erreichten, korrigiert „Update pickers on existing devices“ in den App-Einstellungen (Cloud-Abfrage)."
   },
   "1.0.290": {
     "en": "Ceiling fans: \"Keep the light off when the fan turns off\" now also works when the fan is switched off in Homey (in 1.0.289 it only did for the remote), and \"Remember direction while the fan is off\" sends only power on for forward, so the fan no longer switches itself off right after starting.",

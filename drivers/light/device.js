@@ -75,6 +75,7 @@ class LightDevice extends BaseTuyaDevice {
     this.log('Device initialized:', this.getName());
 
     await this._baseInit();
+    await this._weissWertReparieren();
 
     // Pending color components — accumulate partial updates then flush.
     this._pendingH = null;
@@ -345,6 +346,21 @@ class LightDevice extends BaseTuyaDevice {
   }
 
   // ── Sync optional light capabilities based on DP settings ───────────────────
+
+  /**
+   * Bis 1.0.290 uebernahm das Hinzufuegen als Weiss-Wert, was work_mode in diesem
+   * Moment meldete. Stand die Lampe auf Farbe, hiessen Weiss und Farbe beide "colour":
+   * Homey konnte nicht mehr auf Weiss schalten, und jede Meldung las sich als Weiss.
+   * Zwei gleiche Werte koennen nie stimmen; der Weiss-Wert wird auf den Tuya-Standard
+   * "white" gesetzt.
+   */
+  async _weissWertReparieren() {
+    const weiss = this.getSetting('color_mode_white_val');
+    const farbe = this.getSetting('color_mode_color_val') || 'colour';
+    if (!weiss || weiss !== farbe || weiss === 'white') return;
+    await this.setSettings({ color_mode_white_val: 'white' }).catch((err) => this.error('White value repair failed:', err.message));
+    this._appLog?.(`Colour mode: white value was "${weiss}", the same as the colour value - set to "white"`, 'info');
+  }
 
   async _syncLightCapabilities() {
     const OPTIONAL_CAPS = [
