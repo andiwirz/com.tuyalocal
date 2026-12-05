@@ -64,6 +64,29 @@ const MEHRDEUTIG = new Set(['smart', 'auto']);
 // Einheiten, an denen die Spezifikation einen Datenpunkt als Temperatur ausweist.
 const TEMPERATUR_EINHEITEN = new Set(['℃', '°c', '℉', '°f']);
 
+// Power World PW58425: keine Temperatur hat einen eigenen Datenpunkt. Sie stehen in
+// DP 101, einem Block aus zwanzig 4-Byte-Werten, Leistung und Tagesverbrauch in DP 140 -
+// siehe MESSWERTE in device.js. Erkannt am Produktcode, den sie selbst auf DP 180 meldet
+// ("PW58425-1,"), und an der Laenge von DP 101; nur gemessen an diesem einen Modell,
+// darum nur dafuer. heating_set (DP 111) ist der Heizungs-Sollwert - die Erkennung nahm
+// ihn sonst als gemessene Temperatur.
+const PW58425_BLOCK_BYTES = 80;
+function powerWorldBloecke(dps) {
+  const code = dps?.[180] ?? dps?.['180'];
+  const block = dps?.[101] ?? dps?.['101'];
+  if (typeof code !== 'string' || !/^PW58425\b/i.test(code.trim())) return {};
+  if (typeof block !== 'string' || Buffer.from(block, 'base64').length !== PW58425_BLOCK_BYTES) return {};
+  return {
+    dp_target_temp: 111, target_temp_field: 0,
+    dp_current_temp: 101, current_temp_field: 2,
+    dp_return_temp: 101,  return_temp_field: 1,
+    dp_outdoor_temp: 101, outdoor_temp_field: 3,
+    dp_tank_temp: 101,    tank_temp_field: 8,
+    dp_power: 140,        power_field: 5,
+    dp_energy_today: 140, energy_today_field: 11,
+  };
+}
+
 class HeatPumpDriver extends Homey.Driver {
   async onInit() {
     this.log('Heat Pump driver initialized');
@@ -223,6 +246,8 @@ class HeatPumpDriver extends Homey.Driver {
             CLOUD_ENUM_VALUES_MAP, guessedDefaults(detectedDps, collectedDps), {},
             { nachbearbeitung: (spec, ergebnis) => this._pruefeGegenSpec(spec, ergebnis, vermutet, (m) => this.log(m)) });
           if (Object.keys(cloudDps).length > 0) Object.assign(detectedDps, cloudDps);
+          // Was das Geraet ueber sich selbst sagt, gilt vor Spezifikation und Raten.
+          Object.assign(detectedDps, powerWorldBloecke(collectedDps));
         }
       } catch (err) {
         connected = false;
@@ -447,3 +472,5 @@ class HeatPumpDriver extends Homey.Driver {
 }
 
 module.exports = HeatPumpDriver;
+// Fuer Tests - Homey liest nur den Export selbst.
+module.exports.powerWorldBloecke = powerWorldBloecke;

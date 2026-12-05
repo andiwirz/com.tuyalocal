@@ -736,11 +736,16 @@ Universal driver for pool / air-water heat pumps. Auto-detects all major DP layo
 | Waterco Electroheat ECO-VS | DP 101 | DP 104 | — | — |
 | Apricus / Powerworld water HP | DP 1 | DP 2 | DP 3 | DP 4 |
 | Power World PW58421 (DHW + heating) | DP 1 | DP 118, field 5 ¹ | DP 102 | DP 5, preset DP 2 |
+| Power World PW58425 | DP 1 | DP 111 | DP 101, field 2 ² | — |
 | Arcelik / Axen combo (DHW + space heating) | DP 1 | DP 103–106 | — | DP 109 |
 
 ¹ Not a data point of its own on this model: the target is the fifth value in `parameter_group_1`
 (DP 118), a block of twenty 4-byte numbers. Set `dp_target_temp` to 118 and `target_temp_field`
 to 5 — see [A target inside a packed block](#a-target-inside-a-packed-block).
+
+² The PW58425 has no temperature data point of its own: all its temperatures are in DP 101, and
+power and consumption in DP 140. Pairing fills in the fields — see
+[Readings from a packed block](#readings-from-a-packed-block).
 
 Not every Power World unit follows the older Powerworld row. The PW58421 puts its operating
 mode — hot water, heating, cooling and the combinations — on DP 5 as `work_mode`, and on
@@ -773,12 +778,26 @@ Same settings as Dehumidifier (IP, Device ID, Local Key, Protocol Version, Polli
 | `dp_target_temp` |  | `target_temperature` | number | 2 | — |
 | `target_temp_field` |  | — | number | 0 | ✓ `0` = the DP is the temperature itself |
 | `dp_current_temp` |  | `measure_temperature` | number | 3 | ✓ `0` = disabled |
+| `current_temp_field` |  | — | number | 0 | ✓ `0` = the DP is the temperature itself |
 | `dp_mode` | <img src="assets/capabilities/heat_pump_mode.svg" height="24"> | `heat_pump_mode` | enum | 0 | ✓ `0` = disabled |
 | `dp_preset` | <img src="assets/capabilities/heat_pump_preset.svg" height="24"> | `heat_pump_preset` | enum or bool | 0 | ✓ `0` = disabled |
 | `dp_fault` |  | `alarm_generic` | bitfield / bool | 0 | ✓ `0` = disabled |
 | `dp_power_level` | <img src="assets/capabilities/power_level.svg" height="24"> | `power_level` | number | 0 | ✓ `0` = disabled |
 | `dp_silent` | <img src="assets/capabilities/heat_pump_silent.svg" height="24"> | `heat_pump_silent` | boolean | 0 | ✓ `0` = disabled |
 | `dp_defrost` | <img src="assets/capabilities/heat_pump_defrost.svg" height="24"> | `heat_pump_defrost` | boolean / number / packed block | 0 | ✓ `0` = disabled |
+
+**Readings (optional)** — each with a field setting (`…_field`, `0` = the DP is the value itself):
+
+| Setting | Field setting | Capability | Unit | Default DP |
+|---|---|---|---|---|
+| `dp_return_temp` | `return_temp_field` | `measure_temperature.return` | °C | 0 (off) |
+| `dp_outdoor_temp` | `outdoor_temp_field` | `measure_temperature.outdoor` | °C | 0 (off) |
+| `dp_tank_temp` | `tank_temp_field` | `measure_temperature.tank` | °C | 0 (off) |
+| `dp_power` | `power_field` | `measure_power` | W | 0 (off) |
+| `dp_energy_today` | `energy_today_field` | `meter_power` | kWh (running total) | 0 (off) |
+
+The temperatures use the measured-temperature divisor (`current_temp_divisor`, else
+`temp_divisor`); power and energy are taken as they come.
 
 #### A target inside a packed block
 
@@ -808,6 +827,36 @@ its block: change the target once in the manufacturer's app.
 
 To find the field on another model, change the target in the manufacturer's app a few times and
 compare the block between changes: the number that follows is the one.
+
+#### Readings from a packed block
+
+The Power World PW58425 reports its measurements only in blocks of 4-byte big-endian numbers:
+DP 101 holds the temperatures, DP 140 power and consumption. Any reading can be taken from such
+a block — set its DP to the block and its field to the position, counting from 1. Read-only:
+nothing is ever written back.
+
+On the PW58425, pairing sets these on its own (DP 180 starts with `PW58425`, and DP 101 is
+80 bytes long):
+
+| Reading | DP | Field |
+|---|---|---|
+| Current temperature (flow) | 101 | 2 |
+| Return temperature | 101 | 1 |
+| Outdoor temperature | 101 | 3 |
+| Tank temperature | 101 | 8 |
+| Power (W) | 140 | 5 |
+| Energy today (kWh) | 140 | 11 |
+| Target temperature | 111 | — |
+
+Devices paired earlier: enter them under **Device Settings**. The tiles appear as soon as the
+DP is set.
+
+**Energy today** is what the pump counts since midnight, in whole kWh, starting again at 0 each
+day. Homey Energy needs a meter that only goes up, so the app adds every increase to a running
+total and shows that as `meter_power`; the total survives restarts. The first value after
+pairing (or after changing the DP) is only a starting point and is not counted. A drop counts as
+a new day only once Homey's date has changed too — a pump that briefly reports 0 after a restart
+would otherwise count the day twice.
 
 #### Silent Mode
 

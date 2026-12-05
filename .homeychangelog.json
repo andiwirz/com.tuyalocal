@@ -1,4 +1,8 @@
 {
+  "1.0.293": {
+    "en": "Heat pumps: return, outdoor and tank temperature, power and daily energy can now be read from packed data blocks. Daily energy becomes a running total for Homey Energy. A Power World PW58425 gets all of this set up when paired.",
+    "de": "Wärmepumpen: Rücklauf-, Außen- und Speichertemperatur, Leistung und Tagesverbrauch lassen sich jetzt aus gepackten Datenblöcken lesen. Der Tagesverbrauch wird zu einem fortlaufenden Zähler für Homey Energy. Eine Power World PW58425 bekommt das alles beim Hinzufügen eingerichtet."
+  },
   "1.0.292": {
     "en": "Air conditioners, heaters, heat pumps, smart plugs, curtain motors and EV chargers: the new device setting \"Fault notifications in the timeline\" can limit fault entries to while the device is switched on, or turn them off. The alarm tile and the fault flow card keep working.",
     "de": "Klimageräte, Heizungen, Wärmepumpen, Steckdosen, Rollladenmotoren und Wallboxen: Die neue Geräteeinstellung „Fehler in der Timeline“ beschränkt Fehlereinträge auf die Zeit, in der das Gerät eingeschaltet ist, oder schaltet sie ab. Alarm-Kachel und Fehler-Flowkarte funktionieren weiter."

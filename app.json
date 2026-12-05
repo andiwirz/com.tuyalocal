@@ -24383,6 +24383,22 @@
               }
             },
             {
+              "id": "current_temp_field",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "step": 1,
+              "label": {
+                "en": "Current Temperature Field",
+                "de": "Ist-Temperatur-Feld"
+              },
+              "hint": {
+                "en": "0: the Current Temperature DP is the temperature itself. A number: that DP is a packed block of 4-byte values, and this is where the temperature sits in it, counting from 1 - on a Power World PW58425, DP 101 and field 2 (flow temperature).",
+                "de": "0: der Ist-Temperatur-DP ist die Temperatur selbst. Eine Zahl: dieser DP ist ein gepackter Block aus 4-Byte-Werten, und sie sagt, an welcher Stelle darin die Temperatur steht, ab 1 gezählt — bei einer Power World PW58425 DP 101 und Feld 2 (Vorlauf)."
+              }
+            },
+            {
               "id": "dp_mode",
               "type": "number",
               "label": {
@@ -24600,6 +24616,175 @@
               "hint": {
                 "en": "How wide each value in the block is. Only used when Defrost Field is not 0. The Avarma uses 2 bytes.",
                 "de": "Wie breit jeder Wert im Block ist. Nur wirksam, wenn das Enteisungs-Feld nicht 0 ist. Die Avarma verwendet 2 Byte."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Readings (optional)",
+            "de": "Messwerte (optional)"
+          },
+          "children": [
+            {
+              "id": "dp_return_temp",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "label": {
+                "en": "Return Temperature DP",
+                "de": "Rücklauftemperatur DP"
+              },
+              "hint": {
+                "en": "Adds a Return Temperature tile. Power World PW58425: DP 101, field 1. 0 = disabled.",
+                "de": "Fügt eine Kachel Rücklauftemperatur hinzu. Power World PW58425: DP 101, Feld 1. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "return_temp_field",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "step": 1,
+              "label": {
+                "en": "Return Temperature Field",
+                "de": "Rücklauftemperatur Feld"
+              },
+              "hint": {
+                "en": "0: the Return Temperature DP is the value itself. A number: where the value sits in that DP's packed block of 4-byte values, counting from 1.",
+                "de": "0: der DP ist der Wert selbst. Eine Zahl: die Stelle des Werts im gepackten Block aus 4-Byte-Werten, ab 1 gezählt."
+              }
+            },
+            {
+              "id": "dp_outdoor_temp",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "label": {
+                "en": "Outdoor Temperature DP",
+                "de": "Außentemperatur DP"
+              },
+              "hint": {
+                "en": "Adds an Outdoor Temperature tile. Power World PW58425: DP 101, field 3. 0 = disabled.",
+                "de": "Fügt eine Kachel Außentemperatur hinzu. Power World PW58425: DP 101, Feld 3. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "outdoor_temp_field",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "step": 1,
+              "label": {
+                "en": "Outdoor Temperature Field",
+                "de": "Außentemperatur Feld"
+              },
+              "hint": {
+                "en": "0: the Outdoor Temperature DP is the value itself. A number: where the value sits in that DP's packed block of 4-byte values, counting from 1.",
+                "de": "0: der DP ist der Wert selbst. Eine Zahl: die Stelle des Werts im gepackten Block aus 4-Byte-Werten, ab 1 gezählt."
+              }
+            },
+            {
+              "id": "dp_tank_temp",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "label": {
+                "en": "Tank Temperature DP",
+                "de": "Speichertemperatur DP"
+              },
+              "hint": {
+                "en": "Adds a Tank Temperature tile (hot water). Power World PW58425: DP 101, field 8. 0 = disabled.",
+                "de": "Fügt eine Kachel Speichertemperatur hinzu (Warmwasser). Power World PW58425: DP 101, Feld 8. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "tank_temp_field",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "step": 1,
+              "label": {
+                "en": "Tank Temperature Field",
+                "de": "Speichertemperatur Feld"
+              },
+              "hint": {
+                "en": "0: the Tank Temperature DP is the value itself. A number: where the value sits in that DP's packed block of 4-byte values, counting from 1.",
+                "de": "0: der DP ist der Wert selbst. Eine Zahl: die Stelle des Werts im gepackten Block aus 4-Byte-Werten, ab 1 gezählt."
+              }
+            },
+            {
+              "id": "dp_power",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "label": {
+                "en": "Power DP",
+                "de": "Leistung DP"
+              },
+              "hint": {
+                "en": "Current power consumption in watts, shown in Homey Energy. Power World PW58425: DP 140, field 5. 0 = disabled.",
+                "de": "Aktuelle Leistungsaufnahme in Watt, sichtbar in Homey Energy. Power World PW58425: DP 140, Feld 5. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "power_field",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "step": 1,
+              "label": {
+                "en": "Power Field",
+                "de": "Leistung Feld"
+              },
+              "hint": {
+                "en": "0: the Power DP is the value itself. A number: where the value sits in that DP's packed block of 4-byte values, counting from 1.",
+                "de": "0: der DP ist der Wert selbst. Eine Zahl: die Stelle des Werts im gepackten Block aus 4-Byte-Werten, ab 1 gezählt."
+              }
+            },
+            {
+              "id": "dp_energy_today",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "label": {
+                "en": "Energy Today DP",
+                "de": "Energie heute DP"
+              },
+              "hint": {
+                "en": "Consumption since midnight in kWh, as the heat pump counts it. The app adds it up into a running total for Homey Energy. Power World PW58425: DP 140, field 11. 0 = disabled.",
+                "de": "Verbrauch seit Mitternacht in kWh, wie ihn die Wärmepumpe zählt. Die App summiert ihn zu einem fortlaufenden Zähler für Homey Energy. Power World PW58425: DP 140, Feld 11. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "energy_today_field",
+              "type": "number",
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "step": 1,
+              "label": {
+                "en": "Energy Today Field",
+                "de": "Energie heute Feld"
+              },
+              "hint": {
+                "en": "0: the Energy Today DP is the value itself. A number: where the value sits in that DP's packed block of 4-byte values, counting from 1.",
+                "de": "0: der DP ist der Wert selbst. Eine Zahl: die Stelle des Werts im gepackten Block aus 4-Byte-Werten, ab 1 gezählt."
               }
             }
           ]

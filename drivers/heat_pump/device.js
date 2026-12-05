@@ -3,6 +3,7 @@
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
 const fehler         = require('../../lib/fehlerMeldung');
 const { capitalize }  = require('../../lib/utils');
+const tageszaehler   = require('../../lib/tageszaehler');
 
 // ── Universal pool / air-water heat pump driver ───────────────────────────────
 //
@@ -101,7 +102,30 @@ const ENUM_VALUE_SETTINGS = {
   heat_pump_preset: 'preset_values',
 };
 
+// Messwerte neben dem Profil - aus einem eigenen DP (Feld 0) oder aus einem Feld in
+// einem gepackten Block aus 4-Byte-Werten, wie beim Sollwert.
+//
+// Gemeldet an einer Power World PW58425: Sie hat fuer keine ihrer Temperaturen einen
+// eigenen Datenpunkt. Alles steht in DP 101 (status_parameter_group_1), zwanzig Werte
+// in der Reihenfolge, in der die Smart-Life-App sie unter "State" auflistet - Feld 1
+// Ruecklauf, 2 Vorlauf, 3 aussen, 8 Speicher -, und Leistung und Tagesverbrauch in
+// DP 140 (parameter_group_23), Feld 5 in Watt und Feld 11 in ganzen kWh. Ein DP traegt
+// darum mehrere Messwerte, und keiner davon passt ins Profil, das je DP einen kennt.
+const MESSWERTE = [
+  { dp: 'dp_return_temp',  feld: 'return_temp_field',  capability: 'measure_temperature.return',  art: 'temperatur',
+    titel: { en: 'Return Temperature', de: 'Rücklauftemperatur' } },
+  { dp: 'dp_outdoor_temp', feld: 'outdoor_temp_field', capability: 'measure_temperature.outdoor', art: 'temperatur',
+    titel: { en: 'Outdoor Temperature', de: 'Außentemperatur' } },
+  { dp: 'dp_tank_temp',    feld: 'tank_temp_field',    capability: 'measure_temperature.tank',    art: 'temperatur',
+    titel: { en: 'Tank Temperature', de: 'Speichertemperatur' } },
+  { dp: 'dp_power',        feld: 'power_field',        capability: 'measure_power',               art: 'leistung' },
+  { dp: 'dp_energy_today', feld: 'energy_today_field', capability: 'meter_power',                 art: 'tageszaehler' },
+];
+const MESSWERT_EINSTELLUNGEN = ['current_temp_field', ...MESSWERTE.flatMap((m) => [m.dp, m.feld])];
+const SPEICHER_ENERGIE = 'energieTageszaehler';
+
 const OPTIONAL_CAPABILITIES = [
+  ...MESSWERTE.map((m) => ({ setting: m.dp, capability: m.capability })),
   { setting: 'dp_mode',        capability: 'heat_pump_mode'  },
   { setting: 'dp_preset',      capability: 'heat_pump_preset'},
   { setting: 'dp_fault',       capability: 'alarm_generic'   },
@@ -130,6 +154,7 @@ class HeatPumpDevice extends BaseTuyaDevice {
     this._blockSchreiben = Promise.resolve();
 
     await this._syncOptionalCapabilities(OPTIONAL_CAPABILITIES);
+    await this._messwertTitel();
     await this._syncTempRange();
     await this._syncModeOptions();
     await this._syncPresetOptions();
@@ -436,9 +461,10 @@ class HeatPumpDevice extends BaseTuyaDevice {
       // ein Block wie DP 107 traegt Fehler- und Relaiszustaende nebeneinander.
       const enteisung = dp > 0 && dp === Number(settings.dp_defrost);
       if (enteisung) await this._zeigeEnteisung(rawValue);
+      const messwert = await this._zeigeMesswerte(dp, rawValue, settings);
 
       if (!entry) {
-        if (!enteisung) this.log(`Unknown DP ${dp}:`, rawValue);
+        if (!enteisung && !messwert) this.log(`Unknown DP ${dp}:`, rawValue);
         continue;
       }
 
@@ -509,7 +535,9 @@ class HeatPumpDevice extends BaseTuyaDevice {
 
         // ── Current temperature (read-only) ──────────────────────────────────
         case 'temp_ro': {
-          await this.setCapabilityValue('measure_temperature', Number(value) / divCurrent).catch(() => {});
+          const roh = this._messwertAus(rawValue, Number(settings.current_temp_field) || 0,
+            'current', 'Current Temperature DP and Current Temperature Field', dp);
+          if (roh !== null) await this.setCapabilityValue('measure_temperature', roh / divCurrent).catch(() => {});
           break;
         }
 
@@ -628,6 +656,15 @@ class HeatPumpDevice extends BaseTuyaDevice {
     if (changedKeys.some((k) => ['temp_min', 'temp_max', 'temp_step'].includes(k))) {
       await this._syncTempRange();
     }
+    if (changedKeys.some((k) => MESSWERT_EINSTELLUNGEN.includes(k))) {
+      await this._messwertTitel();
+      // Ein anderer Tageszaehler: die Summe bleibt, der naechste Wert ist ein neuer Stand.
+      if (changedKeys.includes('dp_energy_today') || changedKeys.includes('energy_today_field')) {
+        const z = this.getStoreValue(SPEICHER_ENERGIE);
+        if (z) await this.setStoreValue(SPEICHER_ENERGIE, { ...z, letzter: null, tagStart: null }).catch(() => {});
+      }
+      await this._messwerteNeuLesen();
+    }
     // Gleich neu bewerten, nicht erst beim naechsten Wechsel am Geraet: der Block steht
     // schon in _lastDps, und die Gleichheitssperre liesse ihn bis dahin nicht durch.
     // Ohne auszuloesen - eine geaenderte Einstellung ist keine Enteisung, die beginnt.
@@ -663,6 +700,110 @@ class HeatPumpDevice extends BaseTuyaDevice {
     if (changedKeys.includes('preset_values') || changedKeys.includes('dp_preset')) {
       await this._syncPresetOptions();
     }
+  }
+
+  /**
+   * Ein Messwert aus seinem Rohwert: Feld 0 - der DP ist die Zahl selbst; ein Feld - der
+   * DP ist ein base64-Block aus 4-Byte-Werten (big-endian, mit Vorzeichen), ab 1 gezaehlt.
+   * null, wenn der Wert nicht dazu passt; das wird einmal je Messwert gesagt, nicht bei
+   * jedem Paket - der Block kommt alle paar Sekunden.
+   */
+  _messwertAus(roh, feld, schluessel, einstellungen, dp) {
+    let zahl = null;
+    if (feld > 0) {
+      if (typeof roh === 'string' && roh) {
+        const block = Buffer.from(roh, 'base64');
+        if (block.length >= feld * BLOCK_FELD_BYTES) zahl = block.readInt32BE((feld - 1) * BLOCK_FELD_BYTES);
+      }
+    } else if (typeof roh === 'number' && Number.isFinite(roh)) {
+      zahl = roh;
+    } else if (typeof roh === 'string' && roh.trim() !== '' && Number.isFinite(Number(roh))) {
+      zahl = Number(roh);
+    }
+    this._messwertGewarnt = this._messwertGewarnt || new Set();
+    if (zahl !== null) { this._messwertGewarnt.delete(schluessel); return zahl; }
+    if (!this._messwertGewarnt.has(schluessel)) {
+      this._messwertGewarnt.add(schluessel);
+      this._appLog(feld > 0
+        ? `DP ${dp} is set up as a packed block with this value in field ${feld}, but what it reported `
+          + `is not a block that long. Check ${einstellungen}.`
+        : `DP ${dp} reported "${String(roh).slice(0, 40)}", which is not a number. If it is a packed `
+          + `block, set the field for it (${einstellungen}).`, 'warn');
+    }
+    return null;
+  }
+
+  /** Setzt die Messwerte, die an diesem DP haengen. true, wenn einer daran haengt. */
+  async _zeigeMesswerte(dp, roh, settings) {
+    let gefunden = false;
+    for (const m of MESSWERTE) {
+      if (!(dp > 0) || Number(settings[m.dp]) !== dp) continue;
+      gefunden = true;
+      if (!this.hasCapability(m.capability)) continue;
+      const feld = Number(settings[m.feld]) || 0;
+      const zahl = this._messwertAus(roh, feld, m.capability, `the DP and field for ${m.capability}`, dp);
+      if (zahl === null) continue;
+      if (m.art === 'temperatur') {
+        const div = settings.current_temp_divisor || settings.temp_divisor || 1;
+        await this.setCapabilityValue(m.capability, zahl / div).catch(() => {});
+      } else if (m.art === 'leistung') {
+        await this.setCapabilityValue(m.capability, zahl).catch(() => {});
+      } else {
+        await this._energieFortschreiben(zahl);
+      }
+    }
+    return gefunden;
+  }
+
+  /** Homeys heutiges Datum als YYYY-MM-DD, in Homeys Zeitzone. */
+  _heute() {
+    return new Date().toLocaleDateString('sv-SE', { timeZone: this.homey.clock.getTimezone() });
+  }
+
+  /** Tageswert -> fortlaufender Zaehler fuer meter_power. Siehe lib/tageszaehler.js. */
+  async _energieFortschreiben(tageswert) {
+    const r = tageszaehler.fortschreiben(this.getStoreValue(SPEICHER_ENERGIE), tageswert, this._heute());
+    if (r.ereignis === 'aussetzer') {
+      this._appLog(`Energy: the daily counter went back to ${tageswert} without a new day starting - `
+        + 'ignored as a glitch, the total stays as it was', 'info');
+    }
+    if (r.geaendert) await this.setStoreValue(SPEICHER_ENERGIE, r.zustand).catch(() => {});
+    await this.setCapabilityValue('meter_power', r.zustand.summe).catch(() => {});
+  }
+
+  /** Titel der zusaetzlichen Temperaturkacheln - sonst hiessen alle drei "Temperatur". */
+  async _messwertTitel() {
+    for (const m of MESSWERTE) {
+      if (!m.titel) continue;
+      // Homey vergisst die Optionen mit der Kachel; der Merker darf es auch, sonst bekaeme
+      // eine wieder hinzugefuegte Kachel ihren Titel nie mehr.
+      if (!this.hasCapability(m.capability)) { if (this._capOptCache) delete this._capOptCache[m.capability]; continue; }
+      await this._setCapabilityOptionsIfChanged(m.capability, { title: m.titel }).catch(() => {});
+    }
+  }
+
+  /**
+   * Nach einer geaenderten Einstellung gleich neu lesen, aus dem, was schon gemeldet ist -
+   * die Gleichheitssperre liesse denselben Block sonst erst bei der naechsten Aenderung
+   * durch. Fehlt er noch, wird er angefragt.
+   */
+  async _messwerteNeuLesen() {
+    const s = this.getSettings();
+    this._messwertGewarnt = new Set();
+    const dps = new Set([Number(s.dp_current_temp), ...MESSWERTE.map((m) => Number(s[m.dp]))].filter((d) => d > 0));
+    let fehlt = false;
+    for (const dp of dps) {
+      const roh = this._lastDps[String(dp)];
+      if (roh === undefined) { fehlt = true; continue; }
+      await this._zeigeMesswerte(dp, roh, s);
+      if (dp === Number(s.dp_current_temp) && this.hasCapability('measure_temperature')) {
+        const zahl = this._messwertAus(roh, Number(s.current_temp_field) || 0, 'current',
+          'Current Temperature DP and Current Temperature Field', dp);
+        const div = s.current_temp_divisor || s.temp_divisor || 1;
+        if (zahl !== null) await this.setCapabilityValue('measure_temperature', zahl / div).catch(() => {});
+      }
+    }
+    if (fehlt) this._conn?.get().catch(() => {});
   }
 
   /**
