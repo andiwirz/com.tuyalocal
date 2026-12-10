@@ -794,7 +794,7 @@ Same settings as Dehumidifier (IP, Device ID, Local Key, Protocol Version, Polli
 | `dp_outdoor_temp` | `outdoor_temp_field` | `measure_temperature.outdoor` | °C | 0 (off) |
 | `dp_tank_temp` | `tank_temp_field` | `measure_temperature.tank` | °C | 0 (off) |
 | `dp_power` | `power_field` | `measure_power` | W | 0 (off) |
-| `dp_energy_today` | `energy_today_field` | `meter_power` | kWh (running total) | 0 (off) |
+| `dp_energy_today` | `daily_energy_field` | `meter_power` | kWh (running total) | 0 (off) |
 
 The temperatures use the measured-temperature divisor (`current_temp_divisor`, else
 `temp_divisor`); power and energy are taken as they come.

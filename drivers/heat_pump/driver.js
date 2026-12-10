@@ -83,7 +83,7 @@ function powerWorldBloecke(dps) {
     dp_outdoor_temp: 101, outdoor_temp_field: 3,
     dp_tank_temp: 101,    tank_temp_field: 8,
     dp_power: 140,        power_field: 5,
-    dp_energy_today: 140, energy_today_field: 11,
+    dp_energy_today: 140, daily_energy_field: 11,
   };
 }
 

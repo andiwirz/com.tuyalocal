@@ -24772,7 +24772,7 @@
               }
             },
             {
-              "id": "energy_today_field",
+              "id": "daily_energy_field",
               "type": "number",
               "value": 0,
               "min": 0,
