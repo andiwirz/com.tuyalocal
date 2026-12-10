@@ -7148,8 +7148,8 @@
           "de": "DP [[dp]] Wert !{{ist|ist nicht}} [[value]]"
         },
         "hint": {
-          "en": "Compares the last known raw value of a DP. Value is parsed automatically: 'true'/'false' → boolean, numbers → number, everything else → string. A DP this driver has no setting for is only known once the device reported it: list it under 'Additional data points to refresh' in the device settings.",
-          "de": "Vergleicht den zuletzt bekannten Rohwert eines DP. Wert wird automatisch geparst: 'true'/'false' → Boolean, Zahlen → Zahl, alles andere → String. Ein DP ohne eigene Einstellung in diesem Treiber ist erst bekannt, wenn das Gerät ihn gemeldet hat: in den Geräteeinstellungen unter 'Weitere Datenpunkte zum Aktualisieren' eintragen."
+          "en": "Compares the last known raw value of a DP. Value is parsed automatically: 'true'/'false' → boolean, numbers → number, everything else → string. A DP is only known once the device has reported it; until then the condition is false.",
+          "de": "Vergleicht den zuletzt bekannten Rohwert eines DP. Wert wird automatisch geparst: 'true'/'false' → Boolean, Zahlen → Zahl, alles andere → String. Ein DP ist erst bekannt, wenn das Gerät ihn gemeldet hat; bis dahin ist die Bedingung falsch."
         },
         "args": [
           {
