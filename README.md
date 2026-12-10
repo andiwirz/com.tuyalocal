@@ -1036,6 +1036,15 @@ Key are then the gateway's. Leave it empty for a thermostat with its own connect
 | `dp_fault` |  | `alarm_generic` | bitfield | 0 | ✓ `0` = disabled |
 | `dp_hvac_action` |  | `alarm_heat` | enum / bool / int | 0 | ✓ `0` = disabled — shows heating indicator when boiler is actively firing, or on a radiator valve when its valve state is `open` |
 
+A thermostat that runs a compressor or a boiler by itself usually keeps its control settings —
+hysteresis, restart delay, sensor calibration — on data points of its own, often from 101 up. This
+driver has no capability for them, but they are ordinary data points:
+
+- The **A data point changed** trigger and the **DP value is** condition read them.
+- The **Send DP command** action writes them. Send the raw value: a temperature kept in tenths is
+  `30` for 3.0 °C. Check the manufacturer's range for each one in the Tuya specification before
+  writing.
+
 #### Temperature Settings
 
 | Setting | Description | Default |
@@ -2634,6 +2643,7 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 | Thermostat mode is / is not [mode] |
 | Thermostat is / is not connected |
 | Thermostat child lock is / is not on |
+| DP value is / is not [value] — compares the last raw value of any data point |
 
 #### Actions
 
@@ -2644,6 +2654,7 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 | Set thermostat child lock | on / off — requires `dp_child_lock` > 0 |
 | Force thermostat reconnect | Drops and re-establishes the TCP connection |
 | Refresh thermostat values | Triggers an immediate GET request |
+| Send DP command | Write any value to any data point — for settings the driver has no capability for (hysteresis, restart delay, sensor calibration) |
 
 ---
 
