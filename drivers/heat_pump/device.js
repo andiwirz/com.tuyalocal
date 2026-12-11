@@ -119,7 +119,7 @@ const MESSWERTE = [
   { dp: 'dp_tank_temp',    feld: 'tank_temp_field',    capability: 'measure_temperature.tank',    art: 'temperatur',
     titel: { en: 'Tank Temperature', de: 'Speichertemperatur' } },
   { dp: 'dp_power',        feld: 'power_field',        capability: 'measure_power',               art: 'leistung' },
-  { dp: 'dp_energy_today', feld: 'energy_today_field', capability: 'meter_power',                 art: 'tageszaehler' },
+  { dp: 'dp_energy_today', feld: 'daily_energy_field', capability: 'meter_power',                 art: 'tageszaehler' },
 ];
 const MESSWERT_EINSTELLUNGEN = ['current_temp_field', ...MESSWERTE.flatMap((m) => [m.dp, m.feld])];
 const SPEICHER_ENERGIE = 'energieTageszaehler';
@@ -139,6 +139,8 @@ class HeatPumpDevice extends BaseTuyaDevice {
     this.log('Device initialized:', this.getName());
 
     await this._baseInit();
+
+    await this._energieFeldUebernehmen();
 
     // Fault-alarm debounce state
     this._connectedAt         = null;
@@ -659,7 +661,7 @@ class HeatPumpDevice extends BaseTuyaDevice {
     if (changedKeys.some((k) => MESSWERT_EINSTELLUNGEN.includes(k))) {
       await this._messwertTitel();
       // Ein anderer Tageszaehler: die Summe bleibt, der naechste Wert ist ein neuer Stand.
-      if (changedKeys.includes('dp_energy_today') || changedKeys.includes('energy_today_field')) {
+      if (changedKeys.includes('dp_energy_today') || changedKeys.includes('daily_energy_field')) {
         const z = this.getStoreValue(SPEICHER_ENERGIE);
         if (z) await this.setStoreValue(SPEICHER_ENERGIE, { ...z, letzter: null, tagStart: null }).catch(() => {});
       }
@@ -753,6 +755,34 @@ class HeatPumpDevice extends BaseTuyaDevice {
       }
     }
     return gefunden;
+  }
+
+  /**
+   * Bis 1.0.293 hiess daily_energy_field energy_today_field. Homey behaelt Einstellungen
+   * mit dem Praefix energy_ fuer sich (energy_value_on, energy_exclude ...): an einer
+   * PW58425 zeigten Einstellungsseite und Web-API die 11, getSettings() lieferte beim
+   * Zaehlen aber nichts, und meter_power blieb tagelang bei 0. getSetting() gibt den
+   * alten Wert dagegen heraus, also wird er hier uebernommen.
+   *
+   * Nur solange das neue Feld leer ist - eine neue Einstellung steht auf bestehenden
+   * Geraeten auf null, nicht auf ihrer Vorgabe (siehe _ensureCommandGapSetting). Ein
+   * spaeter von Hand eingetragenes 0 bedeutet "der DP ist der Wert selbst" und darf beim
+   * naechsten Start nicht wieder vom alten Wert ueberschrieben werden, der im Speicher
+   * liegen bleibt.
+   *
+   * Faengt alles ab: ein Wurf hier risse die Initialisierung des Geraets mit.
+   */
+  async _energieFeldUebernehmen() {
+    try {
+      if (this.getSetting('daily_energy_field') != null) return;
+      const alt = Number(this.getSetting('energy_today_field'));
+      if (!(alt > 0)) return;
+      await this.setSettings({ daily_energy_field: alt });
+      this._appLog(`Energy Today Field ${alt} taken over from the old setting energy_today_field`, 'info');
+    } catch (err) {
+      this._appLog(`Could not take over Energy Today Field from the old setting: ${err?.message || err}. `
+        + 'Enter it again in the device settings.', 'warn');
+    }
   }
 
   /** Homeys heutiges Datum als YYYY-MM-DD, in Homeys Zeitzone. */
