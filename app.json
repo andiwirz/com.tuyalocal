@@ -7165,7 +7165,8 @@
               "de": "DP-Nummer"
             },
             "placeholder": {
-              "en": "e.g. 101"
+              "en": "e.g. 101",
+              "de": "z.B. 101"
             },
             "min": 1,
             "max": 255,
@@ -7179,7 +7180,8 @@
               "de": "Wert"
             },
             "placeholder": {
-              "en": "e.g. true / 30 / auto"
+              "en": "e.g. true / 30 / auto",
+              "de": "z.B. true / 30 / auto"
             }
           }
         ]
