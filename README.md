@@ -2726,9 +2726,10 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 
 The channel picker on the four channel cards lists the channels the chosen device actually has, under the
 names given in its settings (`name_switch_1` … `_4`); a channel without a name appears as "Switch N", an
-outlet of a power strip as "Outlet N". Flows saved before 1.0.282 hold the plain channel number and keep
-working as they are. Should one of them show an empty channel field in the editor, pick the channel once and
-save.
+outlet of a power strip as "Outlet N". Flows saved before 1.0.282 still hold the plain channel number from
+the old list, and Homey rejects them before the app sees them: running such a card fails with "Invalid type
+for arg 'gang' expected 'object' but received 'string'". Delete the card, add it again and pick the
+channel from the list. The app cannot rewrite saved flows itself.
 
 The channel cards work for the outlets of a power strip on the **Smart Plug** driver as well — see
 [Power strips](#power-strips).
@@ -3200,6 +3201,7 @@ same state, under `state`.
 | Heat pump target temp correct but measured temp is 10× too high | Asymmetric DP scaling (e.g. Weau): target DP is raw °C but measured DP is ×10 | Set **Measured Temperature Divisor (override)** (`current_temp_divisor`) to `10`, leave the main `temp_divisor` at `1` |
 | Mode / fan picker shows wrong options | `mode_values` / `fan_speed_values` mismatch | Update values in device settings, then restart the Tuya Local app |
 | Picker still shows old options after saving | Homey caches capability options | Restart the Tuya Local app |
+| Channel card fails with "Invalid type for arg 'gang' expected 'object' but received 'string'" | The card comes from a flow made before 1.0.282 and still holds the old channel number. Homey checks the argument before the app sees it | Delete the card, add it again and pick the channel from the list |
 | Light color mode not working | Wrong `color_mode_white_val` / `color_mode_color_val` | Check the DP Debug tab for the actual strings sent by the device (e.g. `white`, `colour`, `color`) |
 | Humidifier water alarm fires on connect | Device sends transient alarm on reconnect | Built-in debounce suppresses these; if they persist increase the alarm guard window |
 | Spurious fault alarm after reconnect | Reconnect artifact | Built-in 30 s grace period on reconnect suppresses these (AC, Heater, Heat Pump) |

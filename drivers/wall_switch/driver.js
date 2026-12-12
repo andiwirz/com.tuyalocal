@@ -24,8 +24,10 @@ const CLOUD_CODE_MAP = {
 
 // Die Kanalnummer aus dem Argument der Kanal-Karten. Seit die Auswahl die Namen der
 // Kanaele zeigt, ist sie ein {id, name}. Flows von davor halten noch die blosse Nummer
-// "1" ... "4" aus der alten Liste - die sollen weiterlaufen, ohne dass jemand sie neu
-// waehlen muss.
+// "1" ... "4" aus der alten Liste. Die sollten weiterlaufen, tun es aber nicht: Homey
+// prueft den Typ des Arguments, bevor die Karte hier ankommt, und lehnt sie mit "Invalid
+// type for arg 'gang' expected 'object' but received 'string'" ab (gemeldet in Issue 33).
+// Die Nummer wird trotzdem angenommen, falls Homey das einmal anders haelt.
 function kanalVon(arg) {
   return String(arg?.id ?? arg ?? '').trim();
 }
