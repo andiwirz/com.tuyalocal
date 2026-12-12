@@ -119,7 +119,9 @@ const MESSWERTE = [
   { dp: 'dp_tank_temp',    feld: 'tank_temp_field',    capability: 'measure_temperature.tank',    art: 'temperatur',
     titel: { en: 'Tank Temperature', de: 'Speichertemperatur' } },
   { dp: 'dp_power',        feld: 'power_field',        capability: 'measure_power',               art: 'leistung' },
-  { dp: 'dp_energy_today', feld: 'energy_today_field', capability: 'meter_power',                 art: 'tageszaehler' },
+  // Nicht energy_today_field: Homey reserviert Einstellungen, die mit energy_ beginnen, und
+  // speichert sie nicht. So hiess sie in 1.0.293, und das Feld blieb bei jedem Speichern leer.
+  { dp: 'dp_energy_today', feld: 'today_energy_field', capability: 'meter_power',                 art: 'tageszaehler' },
 ];
 const MESSWERT_EINSTELLUNGEN = ['current_temp_field', ...MESSWERTE.flatMap((m) => [m.dp, m.feld])];
 const SPEICHER_ENERGIE = 'energieTageszaehler';
@@ -661,7 +663,7 @@ class HeatPumpDevice extends BaseTuyaDevice {
     if (changedKeys.some((k) => MESSWERT_EINSTELLUNGEN.includes(k))) {
       await this._messwertTitel();
       // Ein anderer Tageszaehler: die Summe bleibt, der naechste Wert ist ein neuer Stand.
-      if (changedKeys.includes('dp_energy_today') || changedKeys.includes('energy_today_field')) {
+      if (changedKeys.includes('dp_energy_today') || changedKeys.includes('today_energy_field')) {
         const z = this.getStoreValue(SPEICHER_ENERGIE);
         if (z) await this.setStoreValue(SPEICHER_ENERGIE, { ...z, letzter: null, tagStart: null }).catch(() => {});
       }

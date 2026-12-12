@@ -1,4 +1,8 @@
 {
+  "1.0.295": {
+    "en": "Heat pumps: the \"Energy Today Field\" setting was never saved, so daily energy stayed at 0. It is saved now. If you set it before, please enter it once more.",
+    "de": "Wärmepumpen: Die Einstellung „Energie heute Feld“ wurde nie gespeichert, darum blieb der Tagesverbrauch bei 0. Jetzt wird sie gespeichert. Wer sie schon eingetragen hatte, trägt sie bitte noch einmal ein."
+  },
   "1.0.294": {
     "en": "Heat pumps and thermostats: modes and presets are now sent in the same upper or lower case the device uses. Devices that report HEAT or COOL ignored mode changes from Homey before. Thanks to Allram.",
     "de": "Wärmepumpen und Thermostate: Modi und Presets werden jetzt in derselben Groß- oder Kleinschreibung gesendet, die das Gerät verwendet. Geräte, die HEAT oder COOL melden, haben Modusänderungen aus Homey bisher ignoriert. Danke an Allram."
