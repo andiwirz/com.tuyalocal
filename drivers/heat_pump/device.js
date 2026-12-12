@@ -142,6 +142,8 @@ class HeatPumpDevice extends BaseTuyaDevice {
 
     await this._baseInit();
 
+    await this._energieFeldUebernehmen();
+
     // Fault-alarm debounce state
     this._connectedAt         = null;
     this._faultAlarmTimer     = null;
@@ -757,6 +759,33 @@ class HeatPumpDevice extends BaseTuyaDevice {
       }
     }
     return gefunden;
+  }
+
+  /**
+   * In 1.0.293 und 1.0.294 hiess today_energy_field energy_today_field. Homey behaelt
+   * Einstellungen mit dem Praefix energy_ fuer sich: Einstellungsseite und getSetting()
+   * geben den Wert heraus, getSettings() - womit die Messwerte lesen - laesst ihn weg, und
+   * meter_power blieb bei 0. Gefunden und so geloest von YannikZocker (PR 35) an seiner
+   * PW58425; hier fuer den Namen, den 1.0.295 schon eingefuehrt hatte.
+   *
+   * Nur solange das neue Feld leer ist - eine neue Einstellung steht auf bestehenden
+   * Geraeten auf null (siehe _ensureCommandGapSetting). Ein spaeter eingetragenes 0
+   * bedeutet "der DP ist der Wert selbst" und darf beim naechsten Start nicht vom alten
+   * Wert ueberschrieben werden, der liegen bleibt.
+   *
+   * Faengt alles ab: ein Wurf hier risse die Initialisierung des Geraets mit.
+   */
+  async _energieFeldUebernehmen() {
+    try {
+      if (this.getSetting('today_energy_field') != null) return;
+      const alt = Number(this.getSetting('energy_today_field'));
+      if (!(alt > 0)) return;
+      await this.setSettings({ today_energy_field: alt });
+      this._appLog(`Energy Today Field ${alt} taken over from the old setting energy_today_field`, 'info');
+    } catch (err) {
+      this._appLog(`Could not take over Energy Today Field from the old setting: ${err?.message || err}. `
+        + 'Enter it again in the device settings.', 'warn');
+    }
   }
 
   /** Homeys heutiges Datum als YYYY-MM-DD, in Homeys Zeitzone. */

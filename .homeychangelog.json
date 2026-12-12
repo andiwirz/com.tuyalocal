@@ -1,4 +1,8 @@
 {
+  "1.0.296": {
+    "en": "Heat pumps: an Energy Today Field entered under 1.0.293 or 1.0.294 is now taken over automatically, so there is no need to enter it again. Thanks to YannikZocker.",
+    "de": "Wärmepumpen: Ein unter 1.0.293 oder 1.0.294 eingetragenes „Energie heute Feld“ wird jetzt automatisch übernommen, neu eintragen ist nicht nötig. Danke an YannikZocker."
+  },
   "1.0.295": {
     "en": "Heat pumps: the \"Energy Today Field\" setting was never saved, so daily energy stayed at 0. It is saved now. If you set it before, please enter it once more. Thermostats: new flow cards \"Send DP command\" and \"DP value is\" for settings the driver has no tile for, such as hysteresis or sensor calibration. Thanks to caesar-nomad.",
     "de": "Wärmepumpen: Die Einstellung „Energie heute Feld“ wurde nie gespeichert, darum blieb der Tagesverbrauch bei 0. Jetzt wird sie gespeichert. Wer sie schon eingetragen hatte, trägt sie bitte noch einmal ein. Thermostate: neue Flowkarten „DP-Befehl senden“ und „DP-Wert ist“ für Einstellungen ohne eigene Kachel, etwa Hysterese oder Fühlerkorrektur. Danke an caesar-nomad."

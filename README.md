@@ -858,6 +858,10 @@ pairing (or after changing the DP) is only a starting point and is not counted. 
 a new day only once Homey's date has changed too — a pump that briefly reports 0 after a restart
 would otherwise count the day twice.
 
+In 1.0.293 and 1.0.294 the field setting was called `energy_today_field`, a name Homey keeps to
+itself, so the counter stayed at 0. A value entered back then is taken over into
+`today_energy_field` when the app starts.
+
 #### Silent Mode
 
 The quiet or night mode most pumps carry as `SilentMode` — DP 117 on the Fairland /
