@@ -953,6 +953,8 @@ If your device reports a mode that `mode_values` does not list, the app now says
 the log. A Tuya device discards an enum value it does not recognise without a word, so
 this is what "the mode picker does nothing" looks like from outside.
 
+Upper or lower case does not matter. Modes and presets show in lower case, and a command goes out in the case the device itself last reported on that DP: a device that sends `HEAT` gets `HEAT` back, one that sends `Heat` gets `Heat`. Without this, a device that only knows `HEAT` ignored every mode change from Homey without a word.
+
 DP 117 has its own setting above and does not belong in `preset_values` — it is a switch
 between two named modes, not one of three presets.
 
@@ -1052,6 +1054,8 @@ Key are then the gateway's. Leave it empty for a thermostat with its own connect
 | `mode_values` | `manual,auto,program` |
 
 Common alternatives: `heat,cool,off` (HVAC), `auto,manual,holiday` (TRV), `comfort,eco,away` (floor heating).
+
+Upper or lower case does not matter: a mode goes out in the case the device last reported it (`AUTO`, `Auto` or `auto`).
 
 ---
 

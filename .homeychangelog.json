@@ -1,4 +1,8 @@
 {
+  "1.0.294": {
+    "en": "Heat pumps and thermostats: modes and presets are now sent in the same upper or lower case the device uses. Devices that report HEAT or COOL ignored mode changes from Homey before. Thanks to Allram.",
+    "de": "Wärmepumpen und Thermostate: Modi und Presets werden jetzt in derselben Groß- oder Kleinschreibung gesendet, die das Gerät verwendet. Geräte, die HEAT oder COOL melden, haben Modusänderungen aus Homey bisher ignoriert. Danke an Allram."
+  },
   "1.0.293": {
     "en": "Heat pumps: return, outdoor and tank temperature, power and daily energy can now be read from packed data blocks. Daily energy becomes a running total for Homey Energy. A Power World PW58425 gets all of this set up when paired.",
     "de": "Wärmepumpen: Rücklauf-, Außen- und Speichertemperatur, Leistung und Tagesverbrauch lassen sich jetzt aus gepackten Datenblöcken lesen. Der Tagesverbrauch wird zu einem fortlaufenden Zähler für Homey Energy. Eine Power World PW58425 bekommt das alles beim Hinzufügen eingerichtet."

@@ -119,7 +119,7 @@ class ThermostatDevice extends BaseTuyaDevice {
         ? rawValue.toLowerCase()
         : rawValue;
 
-      if ((entry?.type === 'mode')) this._rememberCase(dpStr, rawValue);
+      if (entry?.type === 'mode') this._rememberCase(dpStr, rawValue);
 
       if (this._lastDps[dpStr] === value) continue;
       this._lastDps[dpStr] = value;
