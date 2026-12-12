@@ -7,6 +7,7 @@ const { describeConnectFailure } = require('../../lib/connectFailure');
 const { detectProtocolVersion } = require('../../lib/autoDetect');
 const { scanNetwork }           = require('../../lib/networkScan');
 const { detectViaCloud, guessedDefaults, dpVorgaben }        = require('../../lib/dpCodeMap');
+const { parseDpValue, dpValueIs } = require('../../lib/utils.js');
 
 // Maps this driver's settings keys to the Tuya cloud "code" names that
 // commonly represent them. See lib/dpCodeMap.js.
@@ -82,6 +83,22 @@ class ThermostatDriver extends Homey.Driver {
       .registerRunListener(async (args) => {
         await args.device.triggerCapabilityListener('target_temperature', args.temperature);
       });
+
+    // The raw DP cards the Generic driver has. A thermostat that runs a compressor or
+    // a boiler by itself keeps its control settings — hysteresis, restart delay,
+    // sensor calibration — on data points of its own (101 to 103 on one heat pump
+    // controller), writable but with no capability to carry them. Pairing the device
+    // a second time as Generic to reach them is not an option: one local connection.
+    this.homey.flow.getActionCard('thermostat_send_dp')
+      .registerRunListener(async ({ device, dp, value }) => {
+        const parsed = parseDpValue(value);
+        device.log(`Flow: send_dp ${dp} = ${JSON.stringify(parsed)}`);
+        return device._set(Number(dp), parsed);
+      });
+
+    this.homey.flow.getConditionCard('thermostat_dp_value_is')
+      .registerRunListener(async ({ device, dp, value }) =>
+        dpValueIs(device._lastDps?.[String(dp)], value));
   }
 
   // Lets the settings page re-apply the manufacturer's declared value lists to a

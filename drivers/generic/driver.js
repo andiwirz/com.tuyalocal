@@ -6,7 +6,7 @@ const { setupCloudLookup } = require('../../lib/pairCloudLookup');
 const { describeConnectFailure } = require('../../lib/connectFailure');
 const { detectProtocolVersion } = require('../../lib/autoDetect');
 const { scanNetwork }           = require('../../lib/networkScan');
-const { fehlertext } = require('../../lib/utils.js');
+const { fehlertext, parseDpValue, dpValueIs } = require('../../lib/utils.js');
 
 class GenericDriver extends Homey.Driver {
   async onInit() {
@@ -32,12 +32,7 @@ class GenericDriver extends Homey.Driver {
     this.homey.flow.getActionCard('generic_send_dp')
       .registerRunListener(async ({ device, dp, value }) => {
         // Parse value string → correct JS type
-        let parsed;
-        const v = String(value).trim();
-        if (v === 'true')       parsed = true;
-        else if (v === 'false') parsed = false;
-        else if (v !== '' && !isNaN(v) && !isNaN(parseFloat(v))) parsed = parseFloat(v);
-        else parsed = v;
+        const parsed = parseDpValue(value);
 
         device.log(`Flow: send_dp ${dp} = ${JSON.stringify(parsed)}`);
         return device._set(Number(dp), parsed);
@@ -50,22 +45,9 @@ class GenericDriver extends Homey.Driver {
       );
 
     this.homey.flow.getConditionCard('generic_dp_value_is')
-      .registerRunListener(async ({ device, dp, value }) => {
-        const raw = device._lastDps?.[String(dp)];
-        if (raw === undefined) return false; // no data received for this DP yet
-
-        // Parse the condition's value string the same way generic_send_dp does.
-        let parsed;
-        const v = String(value).trim();
-        if (v === 'true')       parsed = true;
-        else if (v === 'false') parsed = false;
-        else if (v !== '' && !isNaN(v) && !isNaN(parseFloat(v))) parsed = parseFloat(v);
-        else parsed = v;
-
-        if (typeof parsed === 'boolean') return Boolean(raw) === parsed;
-        if (typeof parsed === 'number')  return Number(raw) === parsed;
-        return String(raw) === parsed;
-      });
+      // The condition's value string is parsed the same way generic_send_dp does.
+      .registerRunListener(async ({ device, dp, value }) =>
+        dpValueIs(device._lastDps?.[String(dp)], value));
   }
 
   async onPair(session) {

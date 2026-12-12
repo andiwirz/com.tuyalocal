@@ -7138,6 +7138,53 @@
         ]
       },
       {
+        "id": "thermostat_dp_value_is",
+        "title": {
+          "en": "DP value !{{is|is not}} ...",
+          "de": "DP-Wert !{{ist|ist nicht}} ..."
+        },
+        "titleFormatted": {
+          "en": "DP [[dp]] value !{{is|is not}} [[value]]",
+          "de": "DP [[dp]] Wert !{{ist|ist nicht}} [[value]]"
+        },
+        "hint": {
+          "en": "Compares the last known raw value of a DP. Value is parsed automatically: 'true'/'false' → boolean, numbers → number, everything else → string. A DP is only known once the device has reported it; until then the condition is false.",
+          "de": "Vergleicht den zuletzt bekannten Rohwert eines DP. Wert wird automatisch geparst: 'true'/'false' → Boolean, Zahlen → Zahl, alles andere → String. Ein DP ist erst bekannt, wenn das Gerät ihn gemeldet hat; bis dahin ist die Bedingung falsch."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=thermostat"
+          },
+          {
+            "name": "dp",
+            "type": "number",
+            "title": {
+              "en": "DP number",
+              "de": "DP-Nummer"
+            },
+            "placeholder": {
+              "en": "e.g. 101"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          },
+          {
+            "name": "value",
+            "type": "text",
+            "title": {
+              "en": "Value",
+              "de": "Wert"
+            },
+            "placeholder": {
+              "en": "e.g. true / 30 / auto"
+            }
+          }
+        ]
+      },
+      {
         "id": "thermostat_mode_is",
         "title": {
           "en": "Thermostat mode !{{is|is not}} ...",
@@ -10009,6 +10056,55 @@
             "name": "device",
             "type": "device",
             "filter": "driver_id=thermostat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_send_dp",
+        "title": {
+          "en": "Send DP command",
+          "de": "DP-Befehl senden"
+        },
+        "titleFormatted": {
+          "en": "Set DP [[dp]] to [[value]]",
+          "de": "DP [[dp]] auf [[value]] setzen"
+        },
+        "hint": {
+          "en": "Send a raw data point (DP) command, for settings this driver has no capability for (hysteresis, restart delay, sensor calibration). Value is parsed automatically: 'true'/'false' → boolean, numbers → integer/float, everything else → string. Send the raw value: a temperature kept in tenths is 30 for 3.0 °C.",
+          "de": "Sendet einen rohen Datenpunkt-Befehl, für Einstellungen ohne eigene Funktion in diesem Treiber (Hysterese, Wiederanlaufverzögerung, Fühlerkorrektur). Wert wird automatisch geparst: 'true'/'false' → Boolean, Zahlen → Integer/Float, sonst → String. Den Rohwert senden: eine in Zehnteln geführte Temperatur ist 30 für 3,0 °C."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=thermostat"
+          },
+          {
+            "name": "dp",
+            "type": "number",
+            "title": {
+              "en": "DP number",
+              "de": "DP-Nummer"
+            },
+            "placeholder": {
+              "en": "e.g. 101",
+              "de": "z.B. 101"
+            },
+            "min": 1,
+            "max": 255,
+            "step": 1
+          },
+          {
+            "name": "value",
+            "type": "text",
+            "title": {
+              "en": "Value",
+              "de": "Wert"
+            },
+            "placeholder": {
+              "en": "e.g. true / 30 / auto",
+              "de": "z.B. true / 30 / auto"
+            }
           }
         ]
       },
