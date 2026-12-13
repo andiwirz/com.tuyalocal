@@ -10,8 +10,8 @@ const { lesePulse, beschreibePulse } = require('../../lib/irPulses');
 //   DP 101  int     temp_current   — these boxes usually carry a sensor
 //   DP 102  int     humidity_value
 //
-// Everything this driver does goes through DP 201, and it is one of three
-// commands:
+// In this, the older format, everything goes through DP 201, and it is one of
+// three commands (the newer format is further down):
 //
 //   {"control":"study"}                       enter learning mode
 //   {"control":"study_exit"}                  leave it again
@@ -28,6 +28,26 @@ const { lesePulse, beschreibePulse } = require('../../lib/irPulses');
 // marker the firmware expects in front of a learned code; codes from Tuya's own
 // library use "0" and carry a hex "head" instead. Learned codes are stored here
 // without it, and it is put back on the way out.
+//
+// ── The second command format (DP 1-13) ─────────────────────────────────────
+//
+// Newer blasters, the IR+RF controllers among them, ignore DP 201 altogether.
+// They take the same three commands as single data points - tinytuya calls this
+// control type 2:
+//
+//   DP 1   enum    mode           study / study_exit / study_key / send_ir
+//   DP 2   raw     study_code     a code the blaster just learned
+//   DP 7   raw     key_study      the learned code to send, without the "1"
+//   DP 13  int     type           0
+//
+// Sending a learned code is {1: "study_key", 7: <base64>, 13: 0} in one packet.
+//
+// Neither family answers a status request until it has been sent a command, so
+// the format cannot be read off a silent device. It is recognised the way
+// tinytuya does it: "study_exit" goes out in both formats, and whichever data
+// point comes back says which one it was. Learning sends both anyway, and the DP
+// the code arrives on settles it as well. The setting "Command format" overrides
+// all of this for a device that answers neither.
 
 const SENSOR_PROFILE = [
   { settingKey: 'dp_temperature', capability: 'measure_temperature', teiler: 'temp_scale'     },
@@ -50,14 +70,29 @@ const MAX_CODES = 100;
 const MAX_WIEDERHOLUNGEN = 10;
 const MAX_ABSTAND_MS     = 1000;
 
+// Die zwei Befehlsformate, siehe oben. Die Werte sind die der Einstellung
+// ir_command_format; "auto" und eine fehlende Einstellung (Geraete von vor 1.0.298)
+// heissen beide: erkennen.
+const FORMAT_JSON = 'json201';
+const FORMAT_DP1  = 'dp1';
+const TYP2 = { modus: 1, lerncode: 2, code: 7, codetyp: 13 };
+const TYP2_MODI = ['send_ir', 'study', 'study_exit', 'study_key'];
+
+// Wie lange nach dem doppelten "study_exit" auf eine Antwort gewartet wird.
+const ERKENNUNG_MS = 2000;
+
 class IrBlasterDevice extends BaseTuyaDevice {
   async onInit() {
     this.log('IR blaster initialized:', this.getName());
 
     this._lernName  = null;
     this._lernTimer = null;
+    this._erkennung = null;
+    this._erkennungVergeblich = false;
 
     await this._baseInit();
+    const gemerkt = this.getStoreValue('irFormat');
+    this._erkanntesFormat = [FORMAT_JSON, FORMAT_DP1].includes(gemerkt) ? gemerkt : null;
     // Der zuletzt gesehene Lerncode, aus dem Geraetespeicher - siehe _handleDps.
     this._letzterCode = String(this._lastDps?.[String(this.getSetting('dp_ir_study'))] || '').trim();
     await this._syncOptionalCapabilities(OPTIONAL_CAPABILITIES);
@@ -118,14 +153,129 @@ class IrBlasterDevice extends BaseTuyaDevice {
 
   // ── Sending ───────────────────────────────────────────────────────────────
 
-  /** Die Nummer des Befehlsdatenpunkts, oder ein Fehler mit dem Grund. */
-  _sendeDp() {
+  /**
+   * Die Nummer des Befehlsdatenpunkts fuer das DP-201-Format.
+   *
+   * @param {boolean} [pflicht]  false: null statt eines Fehlers, fuer den Fall, dass
+   *   das Format noch nicht feststeht und das andere es auch tut.
+   */
+  _sendeDp(pflicht = true) {
     const dp = this.getSetting('dp_ir_send');
     if (!dp || dp <= 0) {
+      if (!pflicht) return null;
       throw new Error('This blaster has no command data point configured. '
         + 'Set DP IR Send in its advanced settings — it is 201 on most of them.');
     }
     return dp;
+  }
+
+  // ── Command format ────────────────────────────────────────────────────────
+
+  /** FORMAT_JSON, FORMAT_DP1, oder null, solange es nicht feststeht. */
+  _format() {
+    const gewaehlt = this.getSetting('ir_command_format');
+    if (gewaehlt === FORMAT_JSON || gewaehlt === FORMAT_DP1) return gewaehlt;
+    return this._erkanntesFormat || null;
+  }
+
+  /**
+   * Haelt fest, welches Format das Geraet gerade verraten hat.
+   *
+   * Auch wenn die Einstellung ein Format vorgibt, wird es gemerkt - aber nur bei
+   * "auto" ins Protokoll geschrieben, und mit einem Hinweis, wenn die Vorgabe dem
+   * widerspricht, was das Geraet meldet.
+   *
+   * @param {string} format
+   * @param {string} grund
+   */
+  _formatGesehen(format, grund) {
+    const gewaehlt = this.getSetting('ir_command_format');
+    if ((gewaehlt === FORMAT_JSON || gewaehlt === FORMAT_DP1) && gewaehlt !== format
+      && !this._widerspruchGemeldet) {
+      this._widerspruchGemeldet = true;
+      this._appLog(`This blaster ${grund}, which belongs to the ${format === FORMAT_DP1
+        ? 'DP 1–13' : 'DP 201'} command format, but "Command format" is set to the other one. `
+        + 'If it does not react to commands, set "Command format" to "Detect automatically".',
+      'warn');
+    }
+    if (this._erkanntesFormat === format) return;
+    this._erkanntesFormat = format;
+    this._erkennungVergeblich = false;
+    this.setStoreValue('irFormat', format).catch(() => {});
+    if (gewaehlt !== FORMAT_JSON && gewaehlt !== FORMAT_DP1) {
+      this._appLog(`Command format recognised: ${format === FORMAT_DP1
+        ? 'DP 1–13 (newer blasters)' : 'DP 201 (JSON commands)'} — the blaster ${grund}`, 'info');
+    }
+  }
+
+  /**
+   * Schickt "study", "study_exit" in dem Format, das das Geraet versteht - oder in
+   * beiden, solange das nicht feststeht. Ein Geraet ignoriert das fremde Format; das
+   * doppelte "study_exit" ist genau, womit tinytuya die Familie erkennt.
+   *
+   * @param {string} modus
+   */
+  async _modusSenden(modus) {
+    const format = this._format();
+    if (format === FORMAT_JSON) {
+      await this._set(this._sendeDp(), JSON.stringify({ control: modus }));
+      return;
+    }
+    if (format === FORMAT_DP1) {
+      await this._set(TYP2.modus, modus);
+      return;
+    }
+    // Beide. Scheitert nur eines, war es das, das dieses Geraet ohnehin nicht nimmt.
+    const dp = this._sendeDp(false);
+    const ergebnisse = await Promise.allSettled([
+      dp ? this._set(dp, JSON.stringify({ control: modus })) : Promise.resolve(),
+      this._set(TYP2.modus, modus),
+    ]);
+    const fehler = ergebnisse.filter((e) => e.status === 'rejected');
+    if (fehler.length === ergebnisse.length) throw fehler[0].reason;
+  }
+
+  /**
+   * Findet das Format heraus, bevor ein Code hinausgeht.
+   *
+   * Ein Code in beiden Formaten waere bei einem Geraet, das beide nimmt, zweimal
+   * gesendet - bei einer Ein/Aus-Taste genau falsch. Also vorher fragen: "study_exit"
+   * in beiden Formaten, dann eine Abfrage, und was in ERKENNUNG_MS zurueckkommt,
+   * entscheidet (_handleDps). Kommt nichts, geht es im DP-201-Format hinaus wie vor
+   * 1.0.298, mit einem Hinweis - einmal, nicht bei jeder Taste.
+   *
+   * @returns {Promise<string>}
+   */
+  async _formatErkennen() {
+    if (this._erkennungVergeblich) return FORMAT_JSON;
+    if (this._erkennung) return this._erkennung;
+    this._erkennung = (async () => {
+      await this._modusSenden('study_exit').catch(() => {});
+      await new Promise((r) => setTimeout(r, 300));
+      if (!this._erkanntesFormat) await Promise.resolve(this.pollNow()).catch(() => {});
+      const bis = Date.now() + ERKENNUNG_MS;
+      while (!this._erkanntesFormat && Date.now() < bis) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      if (this._erkanntesFormat) return this._erkanntesFormat;
+      this._erkennungVergeblich = true;
+      this._appLog('Could not tell which command format this blaster uses: it answered '
+        + 'neither. Sending in the DP 201 format. If the blaster does not react, set '
+        + '"Command format" to "DP 1–13" in its advanced settings.', 'warn');
+      return FORMAT_JSON;
+    })();
+    try {
+      return await this._erkennung;
+    } finally {
+      this._erkennung = null;
+    }
+  }
+
+  /** Mehrere Datenpunkte in einem Paket - das DP-1-13-Format braucht das zum Senden. */
+  async _setMehrere(dpsObj) {
+    if (!this._conn) throw new Error('Device not connected');
+    this._conn.setCommandGap?.(this.getSetting('command_gap_ms') ?? 100);
+    return this._conn.setMultiple(dpsObj);
   }
 
   /**
@@ -136,6 +286,16 @@ class IrBlasterDevice extends BaseTuyaDevice {
    */
   static sendePaket(code) {
     return JSON.stringify({ control: 'send_ir', type: 0, head: '', key1: `1${code}` });
+  }
+
+  /**
+   * Dasselbe im DP-1-13-Format, wie tinytuya es schickt: ohne das Formatzeichen.
+   *
+   * @param {string} code
+   * @returns {Object<string,*>}
+   */
+  static sendePaketDp1(code) {
+    return { [TYP2.modus]: 'study_key', [TYP2.codetyp]: 0, [TYP2.code]: code };
   }
 
   /**
@@ -169,7 +329,8 @@ class IrBlasterDevice extends BaseTuyaDevice {
     const { fehler } = lesePulse(sauber);
     if (fehler) throw new Error(`That is not a usable IR code: ${fehler}.`);
 
-    const dp   = this._sendeDp();
+    const format = this._format() || await this._formatErkennen();
+    const dp   = format === FORMAT_JSON ? this._sendeDp() : null;
     const paket = IrBlasterDevice.sendePaket(sauber);
     const wdh  = Math.max(1, Math.min(MAX_WIEDERHOLUNGEN,
       Math.round(Number(opts.wiederholungen) || 1)));
@@ -177,7 +338,8 @@ class IrBlasterDevice extends BaseTuyaDevice {
       Math.round(Number(opts.abstandMs) || 0)));
 
     for (let i = 0; i < wdh; i++) {
-      await this._set(dp, paket);
+      if (format === FORMAT_DP1) await this._setMehrere(IrBlasterDevice.sendePaketDp1(sauber));
+      else await this._set(dp, paket);
       if (i < wdh - 1 && gap > 0) await new Promise((r) => setTimeout(r, gap));
     }
   }
@@ -194,13 +356,14 @@ class IrBlasterDevice extends BaseTuyaDevice {
    * @param {string} [name]
    */
   async startLearning(name) {
-    const dp = this._sendeDp();
     // Zuerst hinaus, dann hinein. Ein Blaster, den ein abgebrochener Versuch im
     // Lernmodus zurueckgelassen hat, nimmt ein zweites "study" nicht an - er ist ja
     // schon drin -, und dann wartet der Benutzer auf einen Code, der nie kommt.
-    await this._set(dp, JSON.stringify({ control: 'study_exit' }));
+    // Steht das Format nicht fest, geht beides in beiden Formaten hinaus; der
+    // Datenpunkt, auf dem der Code ankommt, entscheidet dann.
+    await this._modusSenden('study_exit');
     await new Promise((r) => setTimeout(r, 300));
-    await this._set(dp, JSON.stringify({ control: 'study' }));
+    await this._modusSenden('study');
 
     this._lernName = String(name || '').trim() || null;
     clearTimeout(this._lernTimer);
@@ -223,7 +386,7 @@ class IrBlasterDevice extends BaseTuyaDevice {
     clearTimeout(this._lernTimer);
     this._lernTimer = null;
     this._lernName  = null;
-    await this._set(this._sendeDp(), JSON.stringify({ control: 'study_exit' }));
+    await this._modusSenden('study_exit');
   }
 
   /**
@@ -284,6 +447,25 @@ class IrBlasterDevice extends BaseTuyaDevice {
     for (const [dpStr, rawValue] of Object.entries(dps)) {
       const dp = parseInt(dpStr, 10);
 
+      // Woran sich das Befehlsformat verraten kann - vor allem anderen, auch vor der
+      // Gleichheitspruefung: das Echo eines "study_exit" ist oft derselbe Wert wie
+      // beim letzten Mal, und gerade auf dieses Echo wartet _formatErkennen.
+      //
+      // DP 2 nur als Zeichenkette, die sich als Aufnahme lesen laesst. Auf DP 2 hat
+      // der Woox R7246 seinen Temperaturfuehler, und eine Zahl ist kein Lerncode.
+      const format = this._format();
+      const dp1Lerncode = dp === TYP2.lerncode
+        && format !== FORMAT_JSON && typeof rawValue === 'string'
+        && rawValue.trim() !== '' && !lesePulse(rawValue.trim()).fehler;
+      if (dp === TYP2.modus && TYP2_MODI.includes(rawValue)) {
+        this._formatGesehen(FORMAT_DP1, `reported "${rawValue}" on DP 1`);
+      } else if (dp1Lerncode) {
+        this._formatGesehen(FORMAT_DP1, 'delivered a learned code on DP 2');
+      } else if (dp === 201 || (dp === settings.dp_ir_send && dp > 0 && dp !== TYP2.modus)
+        || (dp === 202 && typeof rawValue === 'string')) {
+        this._formatGesehen(FORMAT_JSON, `reported DP ${dp}`);
+      }
+
       // Der Lerndatenpunkt vor der Gleichheitspruefung: wer dieselbe Taste zweimal
       // anlernt, schickt zweimal denselben Code, und die Pruefung auf "hat sich
       // geaendert" wuerde den zweiten verschlucken - also genau den Fall, in dem
@@ -295,7 +477,7 @@ class IrBlasterDevice extends BaseTuyaDevice {
       // mit der Folgeabfrage ein zweites Mal. Waehrend wir selbst lernen, gilt auch eine
       // Antwort, aber nur mit einem anderen Code als dem zuletzt gesehenen: sonst wuerde
       // ausgerechnet der alte unter dem neuen Namen gespeichert.
-      if (settings.dp_ir_study > 0 && dp === settings.dp_ir_study) {
+      if ((settings.dp_ir_study > 0 && dp === settings.dp_ir_study) || dp1Lerncode) {
         const code = String(rawValue || '').trim();
         if (code) {
           this._lastDps[dpStr] = rawValue;
@@ -319,7 +501,9 @@ class IrBlasterDevice extends BaseTuyaDevice {
 
       // Der Befehlsdatenpunkt spiegelt zurueck, was zuletzt hingeschickt wurde. Das
       // ist kein Zustand, sondern ein Echo.
-      if (settings.dp_ir_send > 0 && dp === settings.dp_ir_send) {
+      if ((settings.dp_ir_send > 0 && dp === settings.dp_ir_send)
+        || (this._format() === FORMAT_DP1
+          && [TYP2.modus, TYP2.code, TYP2.codetyp].includes(dp))) {
         this.log(`Command echo on DP ${dp}:`, rawValue);
         continue;
       }
@@ -395,6 +579,11 @@ class IrBlasterDevice extends BaseTuyaDevice {
     if (changedKeys.some((k) => connectionKeys.includes(k))) {
       await this._connect();
       return;
+    }
+    if (changedKeys.includes('ir_command_format')) {
+      // Wer zurueck auf "auto" stellt, bekommt eine neue Erkennung beim naechsten Code.
+      this._erkennungVergeblich = false;
+      this._widerspruchGemeldet = false;
     }
     if (changedKeys.includes('polling_interval'))   this._startPolling();
     if (changedKeys.includes('reconnect_interval')) this._startAutoReconnect();

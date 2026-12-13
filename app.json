@@ -29941,6 +29941,42 @@
           },
           "children": [
             {
+              "id": "ir_command_format",
+              "type": "dropdown",
+              "label": {
+                "en": "Command format",
+                "de": "Befehlsformat"
+              },
+              "value": "auto",
+              "values": [
+                {
+                  "id": "auto",
+                  "label": {
+                    "en": "Detect automatically",
+                    "de": "Automatisch erkennen"
+                  }
+                },
+                {
+                  "id": "json201",
+                  "label": {
+                    "en": "DP 201 (JSON commands)",
+                    "de": "DP 201 (JSON-Befehle)"
+                  }
+                },
+                {
+                  "id": "dp1",
+                  "label": {
+                    "en": "DP 1–13 (newer blasters, IR+RF)",
+                    "de": "DP 1–13 (neuere Blaster, IR+RF)"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "There are two kinds of these blasters. The older takes every command as JSON on DP 201; the newer, including many IR+RF controllers, uses DP 1 to 13 and ignores DP 201. The app tells them apart by the data point the blaster answers on, and the Logs tab says which it found. Pick one by hand only if the log says it could not tell. DP IR Send and DP Learned Code apply to the DP 201 format only.",
+                "de": "Es gibt zwei Arten dieser Blaster. Die ältere nimmt jeden Befehl als JSON auf DP 201, die neuere, darunter viele IR+RF-Geräte, verwendet DP 1 bis 13 und ignoriert DP 201. Die App unterscheidet sie am Datenpunkt, auf dem der Blaster antwortet, und das Protokoll sagt, was sie gefunden hat. Nur von Hand wählen, wenn das Protokoll meldet, dass es sich nicht erkennen liess. DP IR senden und DP Angelernter Code gelten nur für das DP-201-Format."
+              }
+            },
+            {
               "id": "dp_ir_send",
               "type": "number",
               "label": {

@@ -1707,8 +1707,9 @@
         <table class="help-table">
           <thead><tr><th>Setting</th><th>Default DP</th><th>Capability / Use</th><th>Notes</th><th>R/W</th></tr></thead>
           <tbody>
-            <tr><td>dp_ir_send</td>     <td>201</td> <td>Everything the driver sends</td> <td>Codes, and the two commands that switch learning on and off. Without it the device still reads its sensor but cannot send</td> <td><span class="help-badge badge-rw">Write</span></td></tr>
-            <tr><td>dp_ir_study</td>    <td>202</td> <td>Learned code arrives here</td>   <td>0 = learning disabled</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
+            <tr><td>ir_command_format</td> <td>Auto</td> <td>Which command format the blaster speaks</td> <td>The older one sends JSON on DP 201; the newer one, on many IR+RF controllers, uses DP 1 to 13 (learned code on DP 2). Recognised by the data point the blaster answers on, and named in the Logs tab. Set by hand only if the log says it could not tell</td> <td><span class="help-badge badge-rw">Setting</span></td></tr>
+            <tr><td>dp_ir_send</td>     <td>201</td> <td>Everything the driver sends</td> <td>Older format only. Codes, and the two commands that switch learning on and off. Without it the device still reads its sensor but cannot send</td> <td><span class="help-badge badge-rw">Write</span></td></tr>
+            <tr><td>dp_ir_study</td>    <td>202</td> <td>Learned code arrives here</td>   <td>Older format only. 0 = learning disabled</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
             <tr><td>dp_temperature</td> <td>101</td> <td>measure_temperature</td>         <td>Scaled by <em>temp_scale</em>. 0 = disabled</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
             <tr><td>dp_humidity</td>    <td>102</td> <td>measure_humidity</td>            <td>Scaled by <em>humidity_scale</em>. 0 = disabled</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
             <tr><td>learn_timeout</td>  <td>30</td>  <td>Seconds to wait for a press</td> <td>When it runs out the blaster is taken back out of learning mode by itself</td> <td><span class="help-badge badge-rw">Setting</span></td></tr>

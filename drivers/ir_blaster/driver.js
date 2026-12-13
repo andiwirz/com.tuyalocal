@@ -9,11 +9,10 @@ const { scanNetwork }           = require('../../lib/networkScan');
 const { detectViaCloud, guessedDefaults } = require('../../lib/dpCodeMap');
 const { fehlertext } = require('../../lib/utils.js');
 
-// The wnykq (IR remote) layout. There are two families of these boxes: one puts
-// its command channel on 201/202, the other drives a fixed air-conditioner layout
-// from DP 1 upwards. This driver serves the first, which is the one that can learn
-// codes from any remote — an air conditioner on the second is better off in the
-// Air Conditioner driver, which already speaks that layout.
+// The wnykq (IR remote) layout. The defaults are those of the older command
+// format, which puts its command channel on 201/202. The newer one takes the same
+// commands on DP 1-13 at fixed numbers; device.js recognises it at runtime, because
+// neither family reports anything at pairing (see the head of device.js).
 const DEFAULT_DPS = {
   dp_ir_send:     201,
   dp_ir_study:    202,

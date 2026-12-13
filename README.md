@@ -1835,7 +1835,17 @@ left alone and reported once instead.
 
 Driver for Tuya WiFi infrared blasters (category `wnykq`) — the pucks that learn a code from a remote control and replay it on request. Most of them carry a temperature and humidity sensor as well, and that is read too.
 
-There are two families of these boxes. This driver serves the one that keeps its command channel on DP 201 and reports a learned code on DP 202, which is the family that can learn from any remote at all. The other drives a fixed air-conditioner layout from DP 1 upwards; an air conditioner behind one of those is better served by the [Air Conditioner](#air-conditioner-1) driver, which already speaks that layout.
+These boxes come with one of two command formats, and the driver speaks both:
+
+| | Older format | Newer format (many IR+RF controllers) |
+|---|---|---|
+| Learning on / off | DP 201 `{"control":"study"}` / `study_exit` | DP 1 = `study` / `study_exit` |
+| A learned code arrives on | DP 202 | DP 2 |
+| Sending a learned code | DP 201 `{"control":"send_ir",…,"key1":"1<code>"}` | DP 1 = `study_key`, DP 7 = code, DP 13 = 0 |
+
+A blaster of either kind ignores the other format, and neither reports anything until it has been sent a command, so the format cannot be seen at pairing. The app finds out the way tinytuya does: before the first code goes out it sends `study_exit` in both formats and looks at which data point answers. Learning sends both anyway, and the data point the code arrives on settles it too. The **Logs** tab says which format was found, and the app remembers it. If a blaster answers neither, the code goes out in the older format and the log says so. Then set **Command format** in the device's advanced settings by hand.
+
+Codes learned on one kind of blaster can be sent from the other: both store the same base64 container of durations.
 
 > **The driver has no codec, and does not need one.** A learned code is a base64 container of microsecond durations. The blaster replays exactly what it recorded, so the app only has to hand the same string back — decoding and re-encoding it would be a second place to get the timings wrong and would buy nothing.
 
@@ -1877,8 +1887,9 @@ Saved codes belong to the device they were learned on, and there is room for 100
 
 | Setting | Icon | Capability | Type | Default DP | Notes |
 |---|:---:|---|---|---|---|
-| `dp_ir_send` |  | — | string | 201 | Everything the driver sends goes through this one: codes, and the two commands that switch learning on and off |
-| `dp_ir_study` |  | — | raw | 202 | Where a freshly learned code arrives; `0` = disabled |
+| `ir_command_format` |  | — | — | Detect automatically | `DP 201 (JSON commands)` or `DP 1–13 (newer blasters, IR+RF)`. Set by hand only if the log says the format could not be recognised |
+| `dp_ir_send` |  | — | string | 201 | Older format only. Everything the driver sends goes through this one: codes, and the two commands that switch learning on and off |
+| `dp_ir_study` |  | — | raw | 202 | Older format only. Where a freshly learned code arrives; `0` = disabled. The newer format always uses DP 2 |
 | `dp_temperature` |  | `measure_temperature` | number | 101 | Scaled by `temp_scale`; `0` = disabled |
 | `dp_humidity` |  | `measure_humidity` | number | 102 | Scaled by `humidity_scale`; `0` = disabled |
 
