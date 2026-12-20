@@ -8,6 +8,7 @@ const { detectProtocolVersion } = require('../../lib/autoDetect');
 const { scanNetwork }           = require('../../lib/networkScan');
 const { detectViaCloud, guessedDefaults, dpVorgaben, shiftedEnergyBlock } = require('../../lib/dpCodeMap');
 const { fehlertext } = require('../../lib/utils.js');
+const { gatewayEinstellungen, untergeraetKennung, gatewayPairingEinrichten } = require('../../lib/gatewayPairing');
 
 // Maps this driver's settings keys to the Tuya cloud "code" names that
 // commonly represent them. See lib/dpCodeMap.js. dp_power_factor is omitted
@@ -103,6 +104,13 @@ class SmartPlugDriver extends Homey.Driver {
     let pendingRawDps = {};
 
     session.setHandler('scan_network', async () => scanNetwork(this.homey));
+
+    // Eine Steckdose hinter einem Gateway - etwa die im Holman-Hub (Issue 37). Siehe
+    // lib/gatewayPairing.js.
+    gatewayPairingEinrichten(session, this.homey, (e) => this._untergeraetAnlegen(e), (geraet, dps) => {
+      pendingDevice = geraet;
+      pendingRawDps = dps;
+    });
 
     session.setHandler('credentials', async (data) => {
       const { ip, deviceId, localKey, version } = data;
@@ -280,6 +288,35 @@ class SmartPlugDriver extends Homey.Driver {
       }
     }
     return result;
+  }
+
+  /**
+   * Die anzulegende Steckdose hinter einem Gateway.
+   *
+   * Nur, was sie gemeldet hat. Die Vorgaben 18/19/20 fuer die Messung, 38 fuer das
+   * Einschaltverhalten und den Countdown gibt es hinter einem Gateway nicht von selbst:
+   * die gemeldete Hub-Steckdose kennt nur DP 1, und jede Vorgabe darueber hinaus waere
+   * eine Kachel, die nie einen Wert bekommt. Was gemeldet wurde, gilt; der Rest ist 0.
+   *
+   * @param {{gateway, gatewayId: string, cid: string, dps: object}} eintrag
+   */
+  _untergeraetAnlegen({ gateway, gatewayId, cid, dps }) {
+    const werte = dps || {};
+    const erkannt = this._detectDps(werte);
+    for (const key of ['dp_power', 'dp_voltage', 'dp_current', 'dp_relay_status', 'dp_countdown']) {
+      if (erkannt[key] > 0 && !(String(erkannt[key]) in werte)) erkannt[key] = 0;
+    }
+    if (typeof werte[String(erkannt.dp_switch)] !== 'boolean') erkannt.dp_switch = 1;
+    return {
+      name: this.homey.__('device.defaultName.smart_plug'),
+      data: { id: untergeraetKennung(gatewayId, cid) },
+      settings: {
+        ...dpVorgaben(this),
+        power_scale: '0.1',
+        ...erkannt,
+        ...gatewayEinstellungen({ gateway, gatewayId, cid }),
+      },
+    };
   }
 
   // Fallback for older Homey versions

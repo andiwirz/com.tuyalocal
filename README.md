@@ -34,6 +34,7 @@ All communication happens over your local network via the Tuya LAN protocol. Twe
 | [Ultrasonic Level Sensor](#ultrasonic-level-sensor-1) | Tank and cistern level sensors with configurable alarm thresholds | Sensor |
 | [EV Charger](#ev-charger-1) | Tuya EV chargers, category `qccdz` (Vevor, Nine, Tera, Emini, Aimiler, Ecopoint, Dowell, Feyree, AfyeEV, Junsun, Zencar, iPengen, Suntree, Immax, Voldt, Wadapower and other rebrands) | EV Charger |
 | [IR Blaster](#ir-blaster-1) | WiFi infrared remote blasters that learn codes (`wnykq`), most with a built-in sensor | Remote |
+| [Tap Timer / Water Valve](#tap-timer--water-valve) | Battery tap timers behind a hub, such as the Holman WX1 (RainPoint TCS005FRF, Garza ITV103W) | Sprinkler |
 | [Generic Tuya Device](#generic-tuya-device-1) | Any Tuya device not covered above | Other |
 
 A **Face Access Panel** driver also exists but is **deprecated**: these panels keep their user
@@ -74,7 +75,7 @@ when adding a device.
 - **Connect-failure diagnosis** — when a device fails to connect during pairing, the app probes port 6668 and says which of the three it was: nothing at that address, the port closed, or the connection refused because something else already holds the device's single connection slot
 - **Support bundle** — one button, at the top of the **Fix It** tab, collecting everything a report needs: per device the driver, the protocol version configured *and* in use, the full DP mapping, the live values, the connection history (how many connections, how long they held, how many packets arrived, whether any data ever did) and the manufacturer's specification where Cloud Lookup is set up. Local keys never appear in it and device IDs are shortened. Repeated log lines are folded into one with a count, so a single chatty fault cannot crowd out everything else
 - **Status widget** — a dashboard widget that shows at a glance whether every Tuya Local device is connected, and which ones are not and since when — see [Dashboard widget](#dashboard-widget)
-- **Sub-devices behind a gateway** — a Tuya gateway sends the values of its Zigbee and Bluetooth devices over the same connection as its own, separated only by an id in the raw packet. That id is what one must send back to address such a device, and the app had been reading it and overwriting it with the next packet without ever showing it. **DP Debug** now lists each sub-device under its own heading with the data points that arrived under it, and the support bundle carries them too. Whether anything appears there is itself the answer to a question that could not be asked before: some gateways hand their sub-devices out locally and some relay them only to the cloud. A **thermostat behind a gateway** can be added as a device of its own and controlled through the gateway's connection — see [Gateways and their sub-devices](#gateways-and-their-sub-devices)
+- **Sub-devices behind a gateway** — a Tuya gateway sends the values of its Zigbee and Bluetooth devices over the same connection as its own, separated only by an id in the raw packet. That id is what one must send back to address such a device, and the app had been reading it and overwriting it with the next packet without ever showing it. **DP Debug** now lists each sub-device under its own heading with the data points that arrived under it, and the support bundle carries them too. Whether anything appears there is itself the answer to a question that could not be asked before: some gateways hand their sub-devices out locally and some relay them only to the cloud. A **thermostat, socket or tap timer behind a gateway** can be added as a device of its own and controlled through the gateway's connection — see [Gateways and their sub-devices](#gateways-and-their-sub-devices)
 - **Diagnostic tools** — in-app log buffer, live DP debug panel, and a Help tab covering every driver and the common faults
 - **Bilingual** — full English and German UI
 
@@ -1021,7 +1022,7 @@ Universal driver for floor heating thermostats, room thermostats, TRVs (radiator
 
 A thermostat behind a Zigbee or Bluetooth gateway — a radiator valve behind a Tuya bridge — is added
 through that gateway: when pairing, open **Behind a Zigbee or Bluetooth gateway?** and pick it. See
-[Controlling a thermostat behind a gateway](#controlling-a-thermostat-behind-a-gateway).
+[Controlling a thermostat behind a gateway](#controlling-a-device-behind-a-gateway).
 
 #### Connection
 
@@ -2060,6 +2061,48 @@ All DPs are auto-detected at pairing time. For AOSD and BoboYun, `dp_door_action
 
 ---
 
+### Tap Timer / Water Valve
+
+Driver for battery tap timers behind a hub. Built for the **Holman WX1** behind the **Holman Wi-Fi
+hub**, which is a Tuya gateway; the same timer is sold as RainPoint TCS005FRF and Garza ITV103W.
+The data point layout comes from make-all/tuya-local and was checked against a capture from the
+hub ([issue #37](https://github.com/andiwirz/com.tuyalocal/issues/37)).
+
+The timer has no address of its own, so it is added through the hub:
+
+1. Add the hub with any driver — **Generic Tuya Device** will do.
+2. Open and close the tap once in the Tuya app, so the hub reports the timer.
+3. Add a **Tap Timer / Water Valve**, open **Behind a gateway?** and pick it.
+
+See [Controlling a device behind a gateway](#controlling-a-device-behind-a-gateway) for how such
+a device behaves. A valve with its own Wi-Fi connection can be added with IP, Device ID and Local
+Key as usual; it then gets on/off on the first true/false data point and nothing else until set.
+
+**Watering for a while** is "set the run time, then open", as the Holman app does it: **Water for
+[minutes] minutes** sets the run time and opens the valve, and the timer closes it by itself when
+the time is up. On a device without a run time data point the app closes the valve itself, but
+only while Homey is running, and says so in the log.
+
+Battery and time left are reported less often than the rest. Those tiles can stay empty for a
+while after the timer has been added. DP 128 on the WX1 is the hub's clock (bytes year, month,
+day, hour, minute) and is not used.
+
+#### Data Points
+
+| Setting | Capability | Type | Default DP | Notes |
+|---|---|---|---|---|
+| `dp_valve` | `onoff` (Valve) | bool | 108 | Opens and closes the valve |
+| `valve_inverted` | — | — | On | The WX1 reports `true` for closed. Turn it off if the tile reads backwards |
+| `dp_run_time` | `valve_run_time` | int | 107 | Minutes the valve stays open, 1–60; `0` = none |
+| `dp_time_left` | `valve_time_left` | int | 109 | Minutes until it closes; `0` = disabled |
+| `dp_water` | `meter_water` | int | 103 | Litres, a running total; shown in m³; `0` = disabled |
+| `dp_battery` | `measure_battery` | int | 105 | A step `0`/`1`/`2`, shown as 10/50/100 %; higher values count as a percentage; `0` = disabled |
+| `dp_status` | `valve_status` | int or text | 106 | `0` idle, `1` manual, `2` programme, `3` rain delay; `0` = disabled |
+
+Plus `sub_device_cid` (**Sub-device ID (cid)**), set by pairing for a timer behind a hub.
+
+---
+
 ## Gateways and their sub-devices
 
 A Tuya gateway — Zigbee, Bluetooth, or both — is paired like any other device, usually with
@@ -2102,7 +2145,12 @@ sub-device id is now kept out of the gateway's handling entirely: it never reach
 list, the seen-DP set, or the driver. A device's own id is exempt, since some firmware sends
 it alongside its own values.
 
-### Controlling a thermostat behind a gateway
+### Controlling a device behind a gateway
+
+Three drivers can add a device behind a gateway: **Thermostat** (a radiator valve behind a Zigbee or
+Bluetooth bridge), **Smart Plug** (a socket behind a hub, such as the one built into the Holman
+Wi-Fi hub) and **Tap Timer / Water Valve** (the Holman WX1 behind that hub). The steps and the
+behaviour are the same for all three; the thermostat is the example below.
 
 A thermostat behind a gateway can be added as a Homey device of its own. It has no connection
 of its own: the gateway accepts one local connection, and the gateway device in Homey already
@@ -2112,12 +2160,14 @@ carrying the thermostat's id, and sends the thermostat's commands with that id a
 1. Add the gateway itself first, with any driver — **Generic Tuya Device** will do.
 2. Change something on the thermostat — turn its dial, or its target temperature in the Tuya app —
    so the gateway reports it. **DP Debug → your gateway** shows it under *Sub-devices behind this gateway*.
-3. Add a **Thermostat**, open **Behind a Zigbee or Bluetooth gateway?** and pick it. The list shows
+3. Add a **Thermostat** (or Smart Plug, or Tap Timer), open **Behind a gateway?** and pick it. The list shows
    the gateway, the id, when it last reported and the values it reported, latest first.
 
 The new device gets the gateway's IP address, Device ID, Local Key and protocol version,
 `sub_device_cid` set to its id, and Polling Interval 0: a sub-device reports when something
-changes, and the gateway passes it on. Its data points are set from what it has reported, with
+changes, and the gateway passes it on. Its data points are set from what it has reported. A
+socket gets only what it reported: no measuring tiles unless it sent power, voltage or current. A
+tap timer that reported DP 108 gets the whole Holman WX1 layout. A thermostat gets
 two corrections for radiator valves: on/off only on DP 1, and child lock only on DP 6, 7 or 28.
 A mode it reported that is missing from the mode list is added to it. **Check the data points in
 the device settings afterwards** — they come from a few reports, not from a specification.
@@ -2139,7 +2189,8 @@ How it behaves:
 
 Built from one report, without the hardware to try it on: whether a given gateway carries the
 commands out is still to be seen. If it does not, **Record connection start** on the *gateway*
-writes the command frames to the log. Only the Thermostat driver offers this so far.
+writes the command frames to the log. The Thermostat, Smart Plug and Tap Timer drivers offer this;
+the Holman hub (issue #37) hands out both its tap timer and its socket locally.
 
 ---
 
@@ -3089,6 +3140,31 @@ Homey generates the cards for the measurements and the three alarms itself. The 
 | Forget an IR code | Removes one saved code |
 | Force blaster reconnect | Drops and re-establishes the TCP connection |
 | Refresh blaster values | Triggers an immediate GET request |
+
+### Tap Timer / Water Valve
+
+Opening and closing use Homey's own on/off cards.
+
+#### Triggers
+
+| Trigger | Notes |
+|---|---|
+| Tap timer connected | The hub's connection is up |
+| Tap timer disconnected | The hub's connection was lost |
+
+#### Conditions
+
+| Condition |
+|---|
+| Tap timer is / is not connected |
+
+#### Actions
+
+| Action | Notes |
+|---|---|
+| Water for [minutes] minutes | Sets the run time (1–60) and opens the valve; the timer closes it by itself |
+| Set the run time to [minutes] minutes | Only sets the run time, for the next time the valve is opened |
+| Reconnect tap timer | Drops and re-establishes the connection |
 
 ---
 

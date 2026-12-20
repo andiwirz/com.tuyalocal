@@ -2616,6 +2616,91 @@
           }
         }
       ]
+    },
+    "valve_run_time": {
+      "type": "number",
+      "title": {
+        "en": "Run time",
+        "de": "Laufzeit"
+      },
+      "units": {
+        "en": "min",
+        "de": "min"
+      },
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "decimals": 0,
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capabilities/countdown_timer.svg"
+    },
+    "valve_time_left": {
+      "type": "number",
+      "title": {
+        "en": "Time left",
+        "de": "Restzeit"
+      },
+      "units": {
+        "en": "min",
+        "de": "min"
+      },
+      "min": 0,
+      "max": 1440,
+      "step": 1,
+      "decimals": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capabilities/countdown_left.svg"
+    },
+    "valve_status": {
+      "type": "enum",
+      "title": {
+        "en": "Watering status",
+        "de": "Bewässerungsstatus"
+      },
+      "values": [
+        {
+          "id": "idle",
+          "title": {
+            "en": "Idle",
+            "de": "Bereit"
+          }
+        },
+        {
+          "id": "manual",
+          "title": {
+            "en": "Manual",
+            "de": "Manuell"
+          }
+        },
+        {
+          "id": "auto",
+          "title": {
+            "en": "Programme",
+            "de": "Programm"
+          }
+        },
+        {
+          "id": "rain_delay",
+          "title": {
+            "en": "Rain delay",
+            "de": "Regenpause"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "uiQuickAction": false,
+      "insights": true,
+      "icon": "/assets/capabilities/pump.svg"
     }
   },
   "flow": {
@@ -6733,6 +6818,34 @@
             "example": "manual"
           }
         ]
+      },
+      {
+        "id": "valve_device_connected",
+        "title": {
+          "en": "Tap timer connected",
+          "de": "Bewässerungstimer verbunden"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=water_valve"
+          }
+        ]
+      },
+      {
+        "id": "valve_device_disconnected",
+        "title": {
+          "en": "Tap timer disconnected",
+          "de": "Bewässerungstimer getrennt"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=water_valve"
+          }
+        ]
       }
     ],
     "conditions": [
@@ -9000,6 +9113,20 @@
               "en": "Mode",
               "de": "Modus"
             }
+          }
+        ]
+      },
+      {
+        "id": "valve_device_is_connected",
+        "title": {
+          "en": "Tap timer !{{is|is not}} connected",
+          "de": "Bewässerungstimer !{{ist|ist nicht}} verbunden"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=water_valve"
           }
         ]
       }
@@ -14632,6 +14759,82 @@
             }
           }
         ]
+      },
+      {
+        "id": "valve_water_for",
+        "title": {
+          "en": "Water for a number of minutes",
+          "de": "Für eine Anzahl Minuten bewässern"
+        },
+        "titleFormatted": {
+          "en": "Water for [[minutes]] minutes",
+          "de": "[[minutes]] Minuten bewässern"
+        },
+        "hint": {
+          "en": "Sets the run time and opens the valve. The timer closes it by itself when the time is up.",
+          "de": "Stellt die Laufzeit ein und öffnet das Ventil. Der Timer schliesst es selbst, wenn die Zeit um ist."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=water_valve"
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "min": 1,
+            "max": 60,
+            "step": 1,
+            "placeholder": {
+              "en": "Minutes (1-60)",
+              "de": "Minuten (1-60)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "valve_set_run_time",
+        "title": {
+          "en": "Set the run time",
+          "de": "Laufzeit einstellen"
+        },
+        "titleFormatted": {
+          "en": "Set the run time to [[minutes]] minutes",
+          "de": "Laufzeit auf [[minutes]] Minuten stellen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=water_valve"
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "min": 1,
+            "max": 60,
+            "step": 1,
+            "placeholder": {
+              "en": "Minutes (1-60)",
+              "de": "Minuten (1-60)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "valve_force_reconnect",
+        "title": {
+          "en": "Reconnect tap timer",
+          "de": "Bewässerungstimer neu verbinden"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=water_valve"
+          }
+        ]
       }
     ]
   },
@@ -18907,6 +19110,19 @@
                   }
                 }
               ]
+            },
+            {
+              "id": "sub_device_cid",
+              "type": "text",
+              "label": {
+                "en": "Sub-device ID (cid)",
+                "de": "Untergeräte-ID (cid)"
+              },
+              "value": "",
+              "hint": {
+                "en": "Only for a socket behind a gateway, such as the socket built into the Holman Wi-Fi hub. It has no connection of its own and is reached through the gateway: IP Address, Device ID and Local Key are then the gateway's, and the gateway has to be added in Homey as well (any driver). Pairing fills this in when you pick the device under \"Behind a gateway?\"; DP Debug lists the IDs under the gateway, as Sub-devices. Leave empty for a socket with its own connection.",
+                "de": "Nur für eine Steckdose hinter einem Gateway, etwa die im Holman-WLAN-Hub eingebaute. Sie hat keine eigene Verbindung und wird über das Gateway erreicht: IP-Adresse, Geräte-ID und Lokaler Schlüssel sind dann die des Gateways, und das Gateway muss ebenfalls in Homey hinzugefügt sein (mit beliebigem Treiber). Das Pairing füllt dies aus, wenn das Gerät unter \"Hinter einem Gateway?\" gewählt wird; DP Debug führt die IDs unter dem Gateway als Untergeräte auf. Leer lassen für eine Steckdose mit eigener Verbindung."
+              }
             },
             {
               "id": "lock_protocol",
@@ -30123,6 +30339,398 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Status",
+            "de": "Status"
+          },
+          "children": [
+            {
+              "id": "connection_status",
+              "type": "text",
+              "label": {
+                "en": "Connection",
+                "de": "Verbindung"
+              },
+              "value": "—"
+            },
+            {
+              "id": "last_seen",
+              "type": "text",
+              "label": {
+                "en": "Last data received",
+                "de": "Letzte Daten empfangen"
+              },
+              "value": "—"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water_valve",
+      "name": {
+        "en": "Tap Timer / Water Valve",
+        "de": "Bewässerungstimer / Wasserventil"
+      },
+      "class": "sprinkler",
+      "connectivity": [
+        "lan"
+      ],
+      "capabilities": [
+        "onoff",
+        "valve_run_time",
+        "valve_time_left",
+        "meter_water",
+        "measure_battery",
+        "valve_status"
+      ],
+      "capabilitiesOptions": {
+        "onoff": {
+          "title": {
+            "en": "Valve",
+            "de": "Ventil"
+          }
+        },
+        "meter_water": {
+          "uiQuickAction": false
+        }
+      },
+      "energy": {
+        "batteries": [
+          "INTERNAL"
+        ]
+      },
+      "images": {
+        "small": "/drivers/water_valve/assets/images/small.png",
+        "large": "/drivers/water_valve/assets/images/large.png",
+        "xlarge": "/drivers/water_valve/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "credentials"
+        },
+        {
+          "id": "list_devices"
+        }
+      ],
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Connection",
+            "de": "Verbindung"
+          },
+          "children": [
+            {
+              "id": "ip",
+              "type": "text",
+              "label": {
+                "en": "IP Address",
+                "de": "IP-Adresse"
+              },
+              "value": ""
+            },
+            {
+              "id": "device_id",
+              "type": "text",
+              "label": {
+                "en": "Device ID",
+                "de": "Geräte-ID"
+              },
+              "value": ""
+            },
+            {
+              "id": "local_key",
+              "type": "text",
+              "label": {
+                "en": "Local Key",
+                "de": "Local Key"
+              },
+              "value": ""
+            },
+            {
+              "id": "version",
+              "type": "dropdown",
+              "label": {
+                "en": "Protocol Version",
+                "de": "Protokollversion"
+              },
+              "value": "3.3",
+              "values": [
+                {
+                  "id": "3.1",
+                  "label": {
+                    "en": "3.1",
+                    "de": "3.1"
+                  }
+                },
+                {
+                  "id": "3.2",
+                  "label": {
+                    "en": "3.2",
+                    "de": "3.2"
+                  }
+                },
+                {
+                  "id": "3.3",
+                  "label": {
+                    "en": "3.3",
+                    "de": "3.3"
+                  }
+                },
+                {
+                  "id": "3.4",
+                  "label": {
+                    "en": "3.4",
+                    "de": "3.4"
+                  }
+                },
+                {
+                  "id": "3.5",
+                  "label": {
+                    "en": "3.5",
+                    "de": "3.5"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sub_device_cid",
+              "type": "text",
+              "label": {
+                "en": "Sub-device ID (cid)",
+                "de": "Untergeräte-ID (cid)"
+              },
+              "value": "",
+              "hint": {
+                "en": "For a tap timer behind a hub, such as the Holman WX1 behind the Holman Wi-Fi hub. It has no connection of its own and is reached through the hub: IP Address, Device ID and Local Key are then the hub's, and the hub has to be added in Homey as well (any driver, Generic for instance). Pairing fills this in when you pick the device under \"Behind a gateway?\". Leave empty for a valve with its own Wi-Fi connection.",
+                "de": "Für einen Bewässerungstimer hinter einem Hub, etwa den Holman WX1 hinter dem Holman-WLAN-Hub. Er hat keine eigene Verbindung und wird über den Hub erreicht: IP-Adresse, Geräte-ID und Lokaler Schlüssel sind dann die des Hubs, und der Hub muss ebenfalls in Homey hinzugefügt sein (mit beliebigem Treiber, zum Beispiel Generic). Das Pairing füllt dies aus, wenn das Gerät unter \"Hinter einem Gateway?\" gewählt wird. Leer lassen für ein Ventil mit eigenem WLAN-Anschluss."
+              }
+            },
+            {
+              "id": "lock_protocol",
+              "type": "checkbox",
+              "label": {
+                "en": "Lock protocol version",
+                "de": "Protokollversion festhalten"
+              },
+              "value": false,
+              "hint": {
+                "en": "Stops the app trying other protocol versions when the device keeps failing to connect. The rotation exists to find a version nobody knows; switch this on when you do know it, so a network outage cannot send the app wandering through versions you have already ruled out.",
+                "de": "Hält die App davon ab, andere Protokollversionen zu probieren, wenn die Verbindung wiederholt scheitert. Die Rotation ist dafür da, eine unbekannte Version zu finden — wer sie kennt, schaltet das hier ein, damit eine Netzstörung die App nicht durch Versionen schickt, die längst ausscheiden."
+              }
+            },
+            {
+              "id": "polling_interval",
+              "type": "number",
+              "label": {
+                "en": "Polling Interval (seconds)",
+                "de": "Abfrageintervall (Sekunden)"
+              },
+              "value": 60,
+              "min": 0,
+              "max": 3600,
+              "hint": {
+                "en": "A blaster reports by itself when something changes; the poll is there so a silent failure shows up and so the built-in sensor does not freeze. 0 disables polling.",
+                "de": "Ein Blaster meldet von sich aus, wenn sich etwas ändert; abgefragt wird, damit ein stiller Ausfall auffällt und der eingebaute Sensor nicht einfriert. 0 schaltet die Abfrage ab."
+              }
+            },
+            {
+              "id": "reconnect_interval",
+              "type": "number",
+              "label": {
+                "en": "Auto-Reconnect Interval (minutes)",
+                "de": "Auto-Reconnect-Intervall (Minuten)"
+              },
+              "value": 0,
+              "min": 0,
+              "max": 1440,
+              "hint": {
+                "en": "0 = off. Rebuilds the connection periodically while the device is offline.",
+                "de": "0 = aus. Baut die Verbindung regelmäßig neu auf, solange das Gerät offline ist."
+              }
+            },
+            {
+              "id": "command_gap_ms",
+              "type": "number",
+              "label": {
+                "en": "Minimum gap between commands (ms)",
+                "de": "Mindestabstand zwischen Befehlen (ms)"
+              },
+              "value": 100,
+              "min": 0,
+              "max": 10000,
+              "hint": {
+                "en": "Some devices drop a command that arrives too soon after the previous one, and drop it silently — on protocol 3.4/3.5 nothing answers a command, so there is no error to see, only an action that did not happen. 100 ms suits almost everything. If a flow that changes two things at once still only applies the first, raise it; a few devices need up to 2000. 0 switches the wait off. Only the gap between one command and the next is enforced, so a device that has been idle longer than this never waits.",
+                "de": "Manche Geräte verwerfen einen Befehl, der zu kurz nach dem vorherigen eintrifft — und zwar stillschweigend: Bei Protokoll 3.4/3.5 wird ein Befehl gar nicht beantwortet, es gibt also keinen Fehler zu sehen, nur eine Aktion, die ausblieb. 100 ms passen fast überall. Führt ein Flow, der zwei Dinge auf einmal ändert, weiterhin nur das erste aus, den Wert erhöhen; einzelne Geräte brauchen bis zu 2000. 0 schaltet das Warten ab. Nur der Abstand zwischen zwei Befehlen zählt — ein Gerät, das länger als das still war, wartet nie."
+              }
+            },
+            {
+              "id": "offline_grace_seconds",
+              "type": "number",
+              "label": {
+                "en": "Offline Grace Period (seconds)",
+                "de": "Offline-Karenzzeit (Sekunden)"
+              },
+              "value": 60,
+              "min": 0,
+              "max": 3600
+            },
+            {
+              "id": "fire_and_forget",
+              "type": "checkbox",
+              "label": {
+                "en": "Fire and forget",
+                "de": "Fire and forget"
+              },
+              "value": false,
+              "hint": {
+                "en": "Send commands without waiting for acknowledgement. On by default here: these blasters answer a command inconsistently, and every known implementation sends to them this way. Switch it off only if codes are arriving twice.",
+                "de": "Befehle ohne Warten auf Bestätigung senden. Hier ab Werk an: diese Blaster antworten uneinheitlich auf einen Befehl, und jede bekannte Umsetzung schickt ihnen so. Nur ausschalten, wenn Codes doppelt ankommen."
+              }
+            },
+            {
+              "id": "trace_connection_start",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Record connection start",
+                "de": "Verbindungsbeginn aufzeichnen"
+              },
+              "hint": {
+                "en": "Writes every message exchanged with the device during the first 20 seconds of each connection to the log. For tracking down a device that does something when the app connects to it. Saving it reconnects the device, so the trace starts right away. Leave off otherwise: it is verbose.",
+                "de": "Schreibt jede Nachricht, die in den ersten 20 Sekunden einer Verbindung mit dem Gerät ausgetauscht wird, ins Log. Zum Aufspüren eines Geräts, das etwas tut, sobald die App sich verbindet. Beim Speichern verbindet das Gerät neu, die Aufzeichnung beginnt also sofort. Sonst ausgeschaltet lassen: es ist ausführlich."
+              }
+            },
+            {
+              "id": "control_uid",
+              "type": "checkbox",
+              "value": false,
+              "label": {
+                "en": "Alternative command format",
+                "de": "Alternatives Befehlsformat"
+              },
+              "hint": {
+                "en": "For a device that acknowledges commands but does not carry them out, while it reports its state normally. Sends commands the way tinytuya and localtuya do: with the device ID in the uid field and the time as text, as the status request already does. Protocol 3.1 to 3.3 only - 3.4 and 3.5 use a different format and are not affected. Saving it reconnects the device, so it applies at once. Leave off otherwise.",
+                "de": "Für ein Gerät, das Befehle quittiert, aber nicht ausführt, während es seinen Zustand normal meldet. Sendet Befehle so wie tinytuya und localtuya: mit der Geräte-ID im Feld uid und der Zeit als Text, so wie es die Statusabfrage schon tut. Nur Protokoll 3.1 bis 3.3 - 3.4 und 3.5 haben ein anderes Format und sind nicht betroffen. Beim Speichern verbindet das Gerät neu, es gilt also sofort. Sonst ausgeschaltet lassen."
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Data Points",
+            "de": "Datenpunkte"
+          },
+          "children": [
+            {
+              "id": "dp_valve",
+              "type": "number",
+              "label": {
+                "en": "DP Valve",
+                "de": "DP Ventil"
+              },
+              "value": 108,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Opens and closes the valve. 108 on the Holman WX1.",
+                "de": "Öffnet und schliesst das Ventil. 108 beim Holman WX1."
+              }
+            },
+            {
+              "id": "valve_inverted",
+              "type": "checkbox",
+              "label": {
+                "en": "Valve value is inverted",
+                "de": "Ventilwert ist umgekehrt"
+              },
+              "value": true,
+              "hint": {
+                "en": "On: the device reports true for closed and false for open, as the Holman WX1 does. Turn it off if the tile shows open while the tap is closed.",
+                "de": "Ein: das Gerät meldet true für zu und false für offen, wie der Holman WX1. Ausschalten, wenn die Kachel offen zeigt, während der Hahn zu ist."
+              }
+            },
+            {
+              "id": "dp_run_time",
+              "type": "number",
+              "label": {
+                "en": "DP Run Time",
+                "de": "DP Laufzeit"
+              },
+              "value": 107,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Minutes the valve stays open when it is opened (1 to 60). The timer closes the valve itself when they are up. 0 = none: the app then closes the valve after a \"Water for\" card, but only while Homey is running.",
+                "de": "Minuten, die das Ventil nach dem Öffnen offen bleibt (1 bis 60). Danach schliesst der Timer selbst. 0 = keine: dann schliesst die App das Ventil nach einer \"Bewässern für\"-Karte, aber nur, solange Homey läuft."
+              }
+            },
+            {
+              "id": "dp_time_left",
+              "type": "number",
+              "label": {
+                "en": "DP Time Left",
+                "de": "DP Restzeit"
+              },
+              "value": 109,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Minutes left until the valve closes. 0 switches the tile off.",
+                "de": "Minuten, bis das Ventil schliesst. 0 schaltet die Kachel ab."
+              }
+            },
+            {
+              "id": "dp_water",
+              "type": "number",
+              "label": {
+                "en": "DP Water Used",
+                "de": "DP Wasserverbrauch"
+              },
+              "value": 103,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Water used in litres, as a running total; shown in m³ as Homey's water meter. 0 switches the tile off.",
+                "de": "Wasserverbrauch in Litern als laufender Zähler; angezeigt in m³ als Homeys Wasserzähler. 0 schaltet die Kachel ab."
+              }
+            },
+            {
+              "id": "dp_battery",
+              "type": "number",
+              "label": {
+                "en": "DP Battery",
+                "de": "DP Batterie"
+              },
+              "value": 105,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "The Holman WX1 reports a step: 0, 1 or 2, shown as 10, 50 and 100 %. Higher values are taken as a percentage. 0 switches the tile off.",
+                "de": "Der Holman WX1 meldet eine Stufe: 0, 1 oder 2, angezeigt als 10, 50 und 100 %. Höhere Werte gelten als Prozent. 0 schaltet die Kachel ab."
+              }
+            },
+            {
+              "id": "dp_status",
+              "type": "number",
+              "label": {
+                "en": "DP Status",
+                "de": "DP Status"
+              },
+              "value": 106,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "0 idle, 1 manual, 2 programme, 3 rain delay. 0 switches the tile off.",
+                "de": "0 bereit, 1 manuell, 2 Programm, 3 Regenpause. 0 schaltet die Kachel ab."
+              }
             }
           ]
         },

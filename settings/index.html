@@ -633,6 +633,7 @@
         <option value="sec-smoke">Smoke Detector</option>
         <option value="sec-airquality">Air Quality Monitor</option>
         <option value="sec-irblaster">IR Blaster</option>
+        <option value="sec-valve">Tap Timer / Water Valve</option>
         <option value="sec-trouble">Troubleshooting</option>
       </select>
     </div>
@@ -1804,6 +1805,31 @@
       the first attempt unlocks a door you meant to lock. Watch the lock state on the tile
       while you turn the handle, set <em>lock_state_invert</em> if it reads backwards, and only
       then enable <em>allow_lock_control</em>.</div>
+    </div>
+
+    <div class="section" id="sec-valve">
+      <h2>Tap Timer / Water Valve &mdash; DP reference</h2>
+      <p>Built for the Holman WX1 tap timer behind the Holman Wi-Fi hub, which is a Tuya
+      gateway (the same timer is sold as RainPoint TCS005FRF and Garza ITV103W). A timer behind a
+      hub is added through the hub: add the hub first, with any driver (Generic will do), then add
+      a Tap Timer and open <em>Behind a gateway?</em>.</p>
+      <div class="table-scroll">
+        <table class="help-table">
+          <thead><tr><th>Setting</th><th>Default DP</th><th>Capability / Use</th><th>Notes</th><th>R/W</th></tr></thead>
+          <tbody>
+            <tr><td>dp_valve</td>       <td>108</td> <td>onoff (Valve)</td>       <td>Inverted on the WX1: <em>true</em> = closed. Set <em>valve_inverted</em> off if the tile reads backwards</td> <td><span class="help-badge badge-rw">R/W</span></td></tr>
+            <tr><td>dp_run_time</td>    <td>107</td> <td>valve_run_time</td>      <td>Minutes the valve stays open, 1&ndash;60. The timer closes the valve by itself</td> <td><span class="help-badge badge-rw">R/W</span></td></tr>
+            <tr><td>dp_time_left</td>   <td>109</td> <td>valve_time_left</td>     <td>Minutes until it closes</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
+            <tr><td>dp_water</td>       <td>103</td> <td>meter_water</td>         <td>Litres, a running total; shown in m&sup3;</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
+            <tr><td>dp_battery</td>     <td>105</td> <td>measure_battery</td>     <td>A step 0/1/2, shown as 10/50/100 %; higher values count as a percentage</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
+            <tr><td>dp_status</td>      <td>106</td> <td>valve_status</td>        <td>0 idle, 1 manual, 2 programme, 3 rain delay; arrives as a number or as text</td> <td><span class="help-badge badge-ro">Read</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><strong>Watering for a while.</strong> <em>Water for [minutes] minutes</em>
+      sets the run time and then opens the valve, as the Holman app does; the timer closes it when
+      the time is up, so the flow does not have to wait. Battery and time left are reported less
+      often than the rest, so those tiles can stay empty for a while after adding the timer.</div>
     </div>
 
     <div class="section" id="sec-trouble">
@@ -2989,6 +3015,7 @@
         smoke_detector: 'Smoke Detector', thermostat: 'Thermostat',
         wall_switch: 'Wall Switch', weather_station: 'Weather Station',
         access_panel: 'Face Access Panel', generic: 'Generic Tuya Device',
+        water_valve: 'Tap Timer / Water Valve',
       };
       // These two fields used to be dropdowns in the issue form. GitHub can only
       // prefill text fields from a URL, so they were converted — which is why the

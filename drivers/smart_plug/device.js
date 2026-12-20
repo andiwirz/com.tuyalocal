@@ -74,6 +74,7 @@ class SmartPlugDevice extends BaseTuyaDevice {
       { setting: 'dp_fault',        capability: 'alarm_generic' },
       { setting: 'dp_power_factor', capability: 'power_factor'  },
     ]);
+    await this._syncMesskacheln();
 
     // Wie beim Wandschalter: ausgeloest wird nur ein echter Wechsel. Der Stand nach einem
     // Neustart ist der, den die Kacheln zuletzt zeigten - sonst hiesse die erste Meldung
@@ -466,10 +467,46 @@ class SmartPlugDevice extends BaseTuyaDevice {
     await this._set(dp, Math.round(seconds));
   }
 
+  /**
+   * Die Messkacheln einer Steckdose hinter einem Gateway.
+   *
+   * Eine gewoehnliche Steckdose behaelt sie immer - die App rechnet die kWh aus der
+   * Leistung, und eine abgeschaltete Messung ist dort ein Einstellungsfehler, den man
+   * sehen soll. Hinter einem Gateway ist eine Steckdose ohne Messung der Normalfall
+   * (die im Holman-Hub, Issue 37), und vier leere Kacheln sagen dort nur etwas Falsches.
+   * Also nur dort: ohne Datenpunkt keine Kachel, und ohne Leistung und Zaehler kein
+   * Energiezaehler.
+   */
+  async _syncMesskacheln() {
+    if (!String(this.getSetting('sub_device_cid') ?? '').trim()) {
+      // Wieder eine gewoehnliche Steckdose: alle vier zurueck, falls sie fehlen.
+      for (const cap of ['measure_power', 'measure_voltage', 'measure_current', 'meter_power']) {
+        if (!this.hasCapability(cap)) await this.addCapability(cap).catch(() => {});
+      }
+      return;
+    }
+    await this._syncOptionalCapabilities([
+      { setting: 'dp_power',   capability: 'measure_power'   },
+      { setting: 'dp_voltage', capability: 'measure_voltage' },
+      { setting: 'dp_current', capability: 'measure_current' },
+    ]);
+    const zaehler = this.getSetting('dp_power') > 0 || this.getSetting('dp_energy') > 0;
+    if (!zaehler && this.hasCapability('meter_power')) {
+      await this.removeCapability('meter_power').catch(() => {});
+    } else if (zaehler && !this.hasCapability('meter_power')) {
+      await this.addCapability('meter_power').catch(() => {});
+    }
+  }
+
   // ── Homey lifecycle ──────────────────────────────────────────────────────────
 
   async onSettings({ changedKeys }) {
-    const connectionKeys = ['ip', 'device_id', 'local_key', 'version'];
+    // sub_device_cid: welches Geraet hinter einem Gateway das hier ist. Ein anderes
+    // braucht eine neue Anmeldung beim Gateway, also wie die Zugangsdaten neu verbinden.
+    const connectionKeys = ['ip', 'device_id', 'local_key', 'version', 'sub_device_cid'];
+    if (changedKeys.some((k) => ['dp_power', 'dp_voltage', 'dp_current', 'dp_energy', 'sub_device_cid'].includes(k))) {
+      await this._syncMesskacheln();
+    }
     if (changedKeys.some((k) => connectionKeys.includes(k))) {
       this.log('Connection settings changed, reconnecting');
       await this._connect();
