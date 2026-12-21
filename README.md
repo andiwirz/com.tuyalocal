@@ -2074,8 +2074,10 @@ The timer has no address of its own, so it is added through the hub:
 2. Open and close the tap once in the Tuya app, so the hub reports the timer.
 3. Add a **Tap Timer / Water Valve**, open **Behind a gateway?** and pick it.
 
-See [Controlling a device behind a gateway](#controlling-a-device-behind-a-gateway) for how such
-a device behaves. A valve with its own Wi-Fi connection can be added with IP, Device ID and Local
+It gets the WX1 data points below even if the hub has seen only a couple of reports from it
+before pairing; a battery timer reports rarely, and before 1.0.299 the numbers had to be typed in
+then. See [Controlling a device behind a gateway](#controlling-a-device-behind-a-gateway) for how
+such a device behaves. A valve with its own Wi-Fi connection can be added with IP, Device ID and Local
 Key as usual; it then gets on/off on the first true/false data point and nothing else until set.
 
 **Watering for a while** is "set the run time, then open", as the Holman app does it: **Water for
@@ -2167,7 +2169,8 @@ The new device gets the gateway's IP address, Device ID, Local Key and protocol 
 `sub_device_cid` set to its id, and Polling Interval 0: a sub-device reports when something
 changes, and the gateway passes it on. Its data points are set from what it has reported. A
 socket gets only what it reported: no measuring tiles unless it sent power, voltage or current. A
-tap timer that reported DP 108 gets the whole Holman WX1 layout. A thermostat gets
+tap timer gets the whole Holman WX1 layout, whatever it has reported so far; only one that
+reported DP 1 as on/off and no DP 108 is treated as a different valve. A thermostat gets
 two corrections for radiator valves: on/off only on DP 1, and child lock only on DP 6, 7 or 28.
 A mode it reported that is missing from the mode list is added to it. **Check the data points in
 the device settings afterwards** — they come from a few reports, not from a specification.

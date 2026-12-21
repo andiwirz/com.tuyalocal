@@ -45,11 +45,19 @@ class WaterValveDriver extends Homey.Driver {
    * Tuya-Standard: Ein/Aus auf dem ersten Wahrheitswert, nicht umgekehrt, und nichts,
    * was nicht gemeldet wurde.
    *
+   * Hinter einem Gateway (hinterGateway) gilt die WX1-Belegung auch ohne DP 108. Ein
+   * Batterie-Timer meldet selten, und was das Gateway vor dem Anlernen von ihm gesehen
+   * hat, ist Zufall: beim Meldenden waren es nur DP 121 und 128, und das Ventil landete
+   * auf DP 1, nicht umgekehrt, ohne Laufzeit und Wasser (Issue 37, 1.0.298). Nur wer
+   * DP 1 als Wahrheitswert gemeldet hat und DP 108 nicht, ist erkennbar ein anderes Ventil.
+   *
    * @param {object} dps
+   * @param {{hinterGateway?: boolean}} [opts]
    * @returns {object}
    */
-  static erkenneDps(dps = {}) {
+  static erkenneDps(dps = {}, { hinterGateway = false } = {}) {
     if (typeof dps['108'] === 'boolean') return { ...WX1_DPS, valve_inverted: true };
+    if (hinterGateway && typeof dps['1'] !== 'boolean') return { ...WX1_DPS, valve_inverted: true };
     const bools = Object.keys(dps).filter((k) => typeof dps[k] === 'boolean').map(Number);
     const ventil = bools.includes(1) ? 1 : (bools[0] || 1);
     const da = (dp) => (String(dp) in dps ? dp : 0);
@@ -70,7 +78,7 @@ class WaterValveDriver extends Homey.Driver {
       name: this.homey.__('device.defaultName.water_valve'),
       data: { id: untergeraetKennung(gatewayId, cid) },
       settings: {
-        ...WaterValveDriver.erkenneDps(dps),
+        ...WaterValveDriver.erkenneDps(dps, { hinterGateway: true }),
         ...gatewayEinstellungen({ gateway, gatewayId, cid }),
       },
     };
