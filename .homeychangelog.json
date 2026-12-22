@@ -1,4 +1,8 @@
 {
+  "1.0.300": {
+    "en": "Memory leak fixed: every status request a device never answered stayed in memory until its connection was dropped. With many devices that only push, memory grew steadily until Homey restarted the app. An unanswered request is now released after 15 seconds. Thanks to Morten Madsen for the analysis.",
+    "de": "Speicherleck behoben: Jede Statusabfrage, die ein Gerät nie beantwortete, blieb im Speicher, bis seine Verbindung abgebaut wurde. Bei vielen Geräten, die nur von sich aus melden, wuchs der Speicher stetig, bis Homey die App neu startete. Eine unbeantwortete Abfrage wird jetzt nach 15 Sekunden freigegeben. Danke an Morten Madsen für die Analyse."
+  },
   "1.0.299": {
     "en": "Tap timer: one added through a gateway now always gets the Holman WX1 data points (valve 108 inverted, run time 107, time left 109, water 103, battery 105, status 106). Before, it got them only if it had already reported DP 108, and otherwise landed on DP 1 with nothing else, so the numbers had to be entered by hand. Devices already added keep their settings.",
     "de": "Bewässerungstimer: Ein über ein Gateway hinzugefügter Timer bekommt jetzt immer die Datenpunkte des Holman WX1 (Ventil 108 umgekehrt, Laufzeit 107, Restzeit 109, Wasser 103, Batterie 105, Status 106). Bisher nur, wenn er DP 108 schon gemeldet hatte, sonst landete er auf DP 1 ohne alles andere, und die Nummern mussten von Hand eingetragen werden. Bereits hinzugefügte Geräte behalten ihre Einstellungen."

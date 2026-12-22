@@ -3283,6 +3283,7 @@ same state, under `state`.
 | Device stays unavailable | Wrong IP, Device ID or Local Key | Open the device in Homey → **Settings** → update the credentials; check the Logs tab for the exact error |
 | ECONNRESET on every connect | Protocol version mismatch | Open device **Settings** → set Protocol Version to **Auto-detect**, or manually try 3.3, 3.4, 3.1, 3.5 in turn |
 | Connection runs fine, then ECONNRESET "right after a status request", again and again | Some firmware drops the connection when it is asked for its state at the wrong moment — in a reported log every one of these fell exactly on a poll | Set **Polling Interval** to 0. A device that reports its changes on its own loses nothing: it is still read once after every connect |
+| App restarts every few hours with "Memory Warning Limit Reached", memory climbing steadily | Before 1.0.300: every status request a device never answered stayed in memory until its connection was dropped. With many devices that only push, about 15 MB an hour (reported with 47 devices) | Fixed in 1.0.300: an unanswered request is released after 15 s. Raising the Polling Interval was the workaround before |
 | Device connects but values are wrong | Incorrect DP numbers | Adjust DPs in device settings |
 | Smart Plug power reading is 10× off | Wrong power scale | Change **Power Scale** setting to ×0.1 |
 | Energy (kWh) shows `—` or never updates | `dp_energy` set to 17 but device sends delta locally | Set `dp_energy = 0` — app will compute kWh from power readings |
