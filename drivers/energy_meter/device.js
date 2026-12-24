@@ -1,6 +1,7 @@
 'use strict';
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
+const { phaseAusPaket } = require('../../lib/phasenPaket');
 
 // Energy meters and metering circuit breakers — Tuya categories "zndb" (meter) and
 // "dlq" (breaker): DIN-rail meters, clamp meters, and breakers that report what they
@@ -15,9 +16,11 @@ const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
 // Scope, from counting the 70 energy-meter definitions in the tuya-local project:
 // 42 report each quantity on its own data point, which is what this driver reads. The
 // other 28 pack voltage, current and power for a phase into one binary value — 27 of
-// them on data point 6. Those are not supported: the format is undocumented and no
-// reading from a real device has been available to check an implementation against, so
-// such a meter will pair and then show nothing.
+// them on data point 6. Those were not supported until 1.0.301, when a reported
+// three-phase meter (an SDM01 sold as "iMeter_3PN") supplied the reading to check
+// against: DP 6 / 7 / 8 in the same 8-byte format the EV charger driver already read,
+// 233.6 / 238.6 / 231.0 V against 231-233 V in the meter's own app. See the phase
+// section below.
 //
 // (An earlier version of this note said sixty and ten. That came from grepping for the
 // name "phase_a" rather than from asking which definitions report all three quantities
@@ -30,6 +33,7 @@ const DP_PROFILE = [
   { settingKey: 'dp_voltage',       capability: 'measure_voltage',  transform: (v, dev) => dev._applyScale(v, 'voltage_scale', 0.1),   settable: false },
   { settingKey: 'dp_current',       capability: 'measure_current',  transform: (v, dev) => dev._applyScale(v, 'current_scale', 0.001), settable: false },
   { settingKey: 'dp_energy',        capability: 'meter_power',      transform: (v, dev) => dev._applyScale(v, 'kwh_scale',     0.01),  settable: false },
+  { settingKey: 'dp_energy_exported', capability: 'meter_power.exported', transform: (v, dev) => dev._applyScale(v, 'kwh_scale', 0.01), settable: false },
   { settingKey: 'dp_power_factor',  capability: 'power_factor',     transform: (v)      => Number(v),                                settable: false },
   { settingKey: 'dp_fault',         capability: 'alarm_generic',    transform: (v)      => Number(v) > 0,                            settable: false },
 ];
@@ -42,9 +46,21 @@ const CALIBRATION_DPS = new Set([21, 22, 23, 24, 25]);
 const OPTIONAL_CAPABILITIES = [
   { setting: 'dp_switch',       capability: 'onoff'          },
   { setting: 'dp_energy',       capability: 'meter_power'    },
+  { setting: 'dp_energy_exported', capability: 'meter_power.exported' },
   { setting: 'dp_power_factor', capability: 'power_factor'   },
   { setting: 'dp_fault',        capability: 'alarm_generic'  },
 ];
+
+// The packed phase data points, in order. On a three-phase meter each phase gets its
+// own tiles (suffix .l1 / .l2 / .l3) and measure_power is the sum; a meter that packs
+// only one phase - most of the 28 in the catalogue, on DP 6 - writes it to the plain
+// tiles instead, where a single-phase reading belongs.
+const PHASEN = [
+  { setting: 'dp_phase_a', suffix: '.l1' },
+  { setting: 'dp_phase_b', suffix: '.l2' },
+  { setting: 'dp_phase_c', suffix: '.l3' },
+];
+const PHASEN_GROESSEN = ['measure_voltage', 'measure_current', 'measure_power'];
 
 class EnergyMeterDevice extends BaseTuyaDevice {
   async onInit() {
@@ -53,6 +69,8 @@ class EnergyMeterDevice extends BaseTuyaDevice {
     await this._baseInit();
     await this._migrateCapabilities([]);
     await this._syncOptionalCapabilities(OPTIONAL_CAPABILITIES);
+    this._phasenLeistung = {};
+    await this._syncPhasen();
 
     this._triggerDeviceConnected    = this.homey.flow.getDeviceTriggerCard('meter_device_connected');
     this._triggerDeviceDisconnected = this.homey.flow.getDeviceTriggerCard('meter_device_disconnected');
@@ -102,6 +120,82 @@ class EnergyMeterDevice extends BaseTuyaDevice {
     return Number(value.toFixed(digits));
   }
 
+  // ── Packed phases ──────────────────────────────────────────────────────────
+
+  /** Three-phase as soon as a second phase is configured. */
+  _dreiphasig() {
+    return Number(this.getSetting('dp_phase_b')) > 0 || Number(this.getSetting('dp_phase_c')) > 0;
+  }
+
+  /**
+   * Tiles for the phases.
+   *
+   * Three-phase: voltage, current and power for each configured phase. The plain
+   * voltage and current tiles go, unless a data point of their own is set - a sum of
+   * three voltages means nothing, and an L1 reading under the name "Voltage" would be
+   * read as the meter's. measure_power stays: it is the total, and it is what Homey's
+   * energy overview and the "power is above" card read.
+   *
+   * Single-phase (only phase A, or none): no phase tiles, the plain ones as before.
+   */
+  async _syncPhasen() {
+    const drei = this._dreiphasig();
+    const soll = new Map();
+    for (const { setting, suffix } of PHASEN) {
+      const an = drei && Number(this.getSetting(setting)) > 0;
+      for (const groesse of PHASEN_GROESSEN) soll.set(groesse + suffix, an);
+    }
+    soll.set('measure_voltage', !drei || Number(this.getSetting('dp_voltage')) > 0);
+    soll.set('measure_current', !drei || Number(this.getSetting('dp_current')) > 0);
+
+    for (const [cap, an] of soll) {
+      if (an && !this.hasCapability(cap)) {
+        await this.addCapability(cap).catch((err) => this._appLog(
+          `Could not add capability ${cap}: ${err?.message || err}`, 'warn'));
+      } else if (!an && this.hasCapability(cap)) {
+        await this.removeCapability(cap).catch((err) => this._appLog(
+          `Could not remove capability ${cap}: ${err?.message || err}`, 'warn'));
+      }
+    }
+  }
+
+  /**
+   * One packed phase value. Returns true when the data point was a phase, whether or
+   * not it could be read, so the caller does not go on to treat it as something else.
+   */
+  async _phaseVerarbeiten(dp, value, settings) {
+    const index = PHASEN.findIndex((p) => Number(settings[p.setting]) > 0 && dp === Number(settings[p.setting]));
+    if (index < 0) return false;
+
+    // Signed: a meter like the reported one measures feed-in too (its app shows
+    // "reverse active energy"), and that has to arrive as negative power, not as
+    // 16 million watts.
+    const werte = phaseAusPaket(value, { vorzeichen: true });
+    if (!werte) {
+      this.log(`DP ${dp} is set as a phase but is not a packed phase value:`, value);
+      return true;
+    }
+
+    const drei   = this._dreiphasig();
+    const suffix = drei ? PHASEN[index].suffix : '';
+    const setze  = async (cap, wert, stellen) => {
+      if (!this.hasCapability(cap)) return;
+      const f = 10 ** stellen;
+      await this.setCapabilityValue(cap, Math.round(wert * f) / f).catch(() => {});
+    };
+    if (drei || !(Number(settings.dp_voltage) > 0)) await setze(`measure_voltage${suffix}`, werte.voltage, 1);
+    if (drei || !(Number(settings.dp_current) > 0)) await setze(`measure_current${suffix}`, werte.current, 3);
+    if (drei) await setze(`measure_power${suffix}`, werte.power, 1);
+
+    // The total, unless the meter sends one of its own.
+    this._phasenLeistung[PHASEN[index].setting] = werte.power;
+    if (!(Number(settings.dp_power) > 0)) {
+      const summe = Object.values(this._phasenLeistung).reduce((a, b) => a + b, 0);
+      await setze('measure_power', summe, 1);
+    }
+    return true;
+  }
+
   // ── DPS handling ───────────────────────────────────────────────────────────
 
   async _handleDps(dps) {
@@ -117,6 +211,8 @@ class EnergyMeterDevice extends BaseTuyaDevice {
       this._triggerDpChanged
         .trigger(this, { dp: dpStr, value: String(value) })
         .catch(() => {});
+
+      if (await this._phaseVerarbeiten(dp, value, settings)) continue;
 
       const entry = DP_PROFILE.find((e) => {
         const n = settings[e.settingKey];
@@ -160,6 +256,14 @@ class EnergyMeterDevice extends BaseTuyaDevice {
     if (this._touchesOptional(changedKeys, OPTIONAL_CAPABILITIES)) {
       await this._syncOptionalCapabilities(OPTIONAL_CAPABILITIES);
       this._registerListeners();
+    }
+    const phasenFelder = ['dp_phase_a', 'dp_phase_b', 'dp_phase_c', 'dp_voltage', 'dp_current', 'dp_power'];
+    if (changedKeys.some((k) => phasenFelder.includes(k))) {
+      // A phase that is no longer read must not stay in the total.
+      this._phasenLeistung = {};
+      await this._syncPhasen();
+      this._lastDps = {};
+      this.pollNow().catch(() => {});
     }
     // A changed divisor has to reach the tile without waiting for the device to send
     // the same reading again — on a meter that can be a long time.

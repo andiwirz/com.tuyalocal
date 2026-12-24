@@ -26370,6 +26370,66 @@
             "en": "Fault",
             "de": "Fehler"
           }
+        },
+        "measure_voltage.l1": {
+          "title": {
+            "en": "Voltage L1",
+            "de": "Spannung L1"
+          }
+        },
+        "measure_current.l1": {
+          "title": {
+            "en": "Current L1",
+            "de": "Strom L1"
+          }
+        },
+        "measure_power.l1": {
+          "title": {
+            "en": "Power L1",
+            "de": "Leistung L1"
+          }
+        },
+        "measure_voltage.l2": {
+          "title": {
+            "en": "Voltage L2",
+            "de": "Spannung L2"
+          }
+        },
+        "measure_current.l2": {
+          "title": {
+            "en": "Current L2",
+            "de": "Strom L2"
+          }
+        },
+        "measure_power.l2": {
+          "title": {
+            "en": "Power L2",
+            "de": "Leistung L2"
+          }
+        },
+        "measure_voltage.l3": {
+          "title": {
+            "en": "Voltage L3",
+            "de": "Spannung L3"
+          }
+        },
+        "measure_current.l3": {
+          "title": {
+            "en": "Current L3",
+            "de": "Strom L3"
+          }
+        },
+        "measure_power.l3": {
+          "title": {
+            "en": "Power L3",
+            "de": "Leistung L3"
+          }
+        },
+        "meter_power.exported": {
+          "title": {
+            "en": "Energy returned",
+            "de": "Energie eingespeist"
+          }
         }
       },
       "images": {
@@ -26636,6 +26696,21 @@
               }
             },
             {
+              "id": "dp_energy_exported",
+              "type": "number",
+              "label": {
+                "en": "Returned energy DP",
+                "de": "DP Energie eingespeist"
+              },
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "DP carrying the counter for energy fed back into the grid, on meters that measure both directions (typically 23). Uses the energy scale. 0 = disabled.",
+                "de": "DP mit dem Zähler für ins Netz eingespeiste Energie, bei Zählern, die beide Richtungen messen (typisch 23). Nutzt die Energie-Skalierung. 0 = deaktiviert."
+              }
+            },
+            {
               "id": "dp_switch",
               "type": "number",
               "label": {
@@ -26678,6 +26753,51 @@
               "hint": {
                 "en": "DP carrying the fault bitmap. Any value above zero raises the alarm. 0 = disabled.",
                 "de": "DP mit dem Fehler-Bitmap. Jeder Wert über null löst den Alarm aus. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_phase_a",
+              "type": "number",
+              "label": {
+                "en": "Phase A / L1 DP",
+                "de": "Phase A / L1 DP"
+              },
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Packed phase value: voltage, current and power in one data point (typically 6). Set on meters that send their measurements this way, with the power, voltage and current DPs at 0. With only this one set, it fills the normal tiles. 0 = disabled.",
+                "de": "Gepackter Phasenwert: Spannung, Strom und Leistung in einem Datenpunkt (typisch 6). Für Zähler, die ihre Messwerte so senden; DP Leistung, Spannung und Strom dann auf 0. Ist nur dieser gesetzt, füllt er die normalen Kacheln. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_phase_b",
+              "type": "number",
+              "label": {
+                "en": "Phase B / L2 DP",
+                "de": "Phase B / L2 DP"
+              },
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Three-phase meters only (typically 7). Each phase then gets its own tiles and Power shows the total. 0 = disabled.",
+                "de": "Nur bei dreiphasigen Zählern (typisch 7). Jede Phase bekommt dann eigene Kacheln, Leistung zeigt die Summe. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_phase_c",
+              "type": "number",
+              "label": {
+                "en": "Phase C / L3 DP",
+                "de": "Phase C / L3 DP"
+              },
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "hint": {
+                "en": "Three-phase meters only (typically 8). 0 = disabled.",
+                "de": "Nur bei dreiphasigen Zählern (typisch 8). 0 = deaktiviert."
               }
             }
           ]

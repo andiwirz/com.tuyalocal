@@ -1559,6 +1559,9 @@ Command Gap, Offline Grace Period).
 | `dp_switch` |  | `onoff` | boolean | **0** | ✓ only for breakers |
 | `dp_power_factor` | <img src="assets/capabilities/power_factor.svg" height="24"> | `power_factor` | number | 0 | ✓ `0` = disabled |
 | `dp_fault` |  | `alarm_generic` | number | 26 | ✓ any value above zero raises the alarm |
+| `dp_energy_exported` |  | `meter_power.exported` | number | 0 | ✓ energy fed back into the grid, typically 23. Uses `kwh_scale` |
+| `dp_phase_a` |  | voltage / current / power | raw | 0 | ✓ packed phase value, typically 6 — see below |
+| `dp_phase_b` / `dp_phase_c` |  | `measure_*.l2` / `.l3` | raw | 0 | ✓ three-phase meters, typically 7 and 8 |
 
 Defaults are the classic Tuya metering block (17 / 18 / 19 / 20), which is what most single-phase
 meters use. DPs 21–25 are the factory calibration coefficients — read-only, never useful, and
@@ -1593,10 +1596,32 @@ voltage on three and the current on two. A confident wrong reading on a meter is
 
 If nothing could be identified, pairing says so rather than handing over a silent device.
 
-> **Not supported:** meters that pack voltage, current and power for a phase into one binary value
-> (28 of the 70 definitions, 27 of them on DP 6). The format is undocumented and no reading from a
-> real device has been available to check an implementation against, so such a meter pairs and then
-> shows nothing.
+#### Three-phase meters and packed phases
+
+Some meters — most three-phase ones among them — pack voltage, current and power for a phase into
+one binary value, usually on DP 6, 7 and 8 (28 of the 70 definitions in the catalogue). Supported
+since 1.0.301, checked against a reported SDM01: its DP 6 `CSAAAAAAAAA=` reads 233.6 V, matching the
+meter's own app.
+
+| Bytes | Content |
+|---|---|
+| 0–1 | voltage ×0.1 V |
+| 2–4 | current ×0.001 A |
+| 5–7 | power in W |
+
+Pairing recognises them and sets them up with DP 1 as the energy drawn and DP 23 as the energy
+returned; the power, voltage and current DPs are set to 0, because on these meters 17–20 are alarm
+settings and a serial number.
+
+- **Three phases** (`dp_phase_b` or `dp_phase_c` set): each phase gets its own voltage, current and
+  power tiles (L1–L3). **Power** is the total of the three, unless `dp_power` names a DP that
+  sends one. The plain Voltage and Current tiles are removed, since one value cannot stand for
+  three phases. The *Current is above* card checks the highest phase.
+- **One phase** (only `dp_phase_a`): it fills the normal tiles.
+
+Current and power are read with a sign, so energy fed back shows as negative power. Which sign
+scheme these meters use is not documented; both possible ones are recognised. A meter paired
+before 1.0.301 has to be paired again, or have the DPs entered by hand.
 
 ---
 
@@ -2997,7 +3022,7 @@ Homey generates **Start charging**, **Stop charging**, **Is charging** and a cha
 |---|---|
 | Device is / is not connected | |
 | Power is / is not above [watts] | |
-| Current is / is not above [amps] | Useful as an overload warning on a circuit whose breaker rating you know |
+| Current is / is not above [amps] | Useful as an overload warning on a circuit whose breaker rating you know. On a three-phase meter, the highest phase |
 | Fault is / is not active | `dp_fault` above zero |
 
 #### Actions

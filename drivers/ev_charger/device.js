@@ -2,6 +2,7 @@
 
 const BaseTuyaDevice = require('../../lib/BaseTuyaDevice');
 const fehler         = require('../../lib/fehlerMeldung');
+const { phaseAusPaket } = require('../../lib/phasenPaket');
 
 const DEBOUNCE_MS = 300;
 
@@ -410,21 +411,9 @@ class EvChargerDevice extends BaseTuyaDevice {
    * Returns { voltage, current, power } or null when unparseable.
    */
   _parsePhase(rawValue) {
-    try {
-      const buf = Buffer.from(String(rawValue), 'base64');
-      if (buf.length < 7) return null;
-
-      const voltage = buf.readUInt16BE(0) * 0.1;
-      const current = ((buf[2] << 16) | (buf[3] << 8) | buf[4]) * 0.001;
-      // Power occupies whatever remains: 3 bytes (8-byte buffer) or 2 (7-byte).
-      const power = buf.length >= 8
-        ? ((buf[5] << 16) | (buf[6] << 8) | buf[7])
-        : ((buf[5] << 8) | buf[6]);
-
-      return { voltage, current, power };
-    } catch (e) {
-      return null;
-    }
+    // Shared with the energy meter, which reads the same format - see lib/phasenPaket.
+    // A charger only draws, so the plain reading.
+    return phaseAusPaket(rawValue);
   }
 
   /** Writes a parsed phase to the given capability suffix ('' | '.b' | '.c'). */

@@ -1,4 +1,8 @@
 {
+  "1.0.301": {
+    "en": "Energy Meter: three-phase meters and meters that pack each phase into one data point (usually DP 6, 7, 8) are now supported. Each phase gets its own voltage, current and power, Power shows the total, and energy returned to the grid has its own counter. Pairing recognises them; a meter paired before has to be paired again. Thanks to Danny Daniels for the readings.",
+    "de": "Energiezähler: Dreiphasige Zähler und Zähler, die jede Phase in einen Datenpunkt packen (meist DP 6, 7, 8), werden jetzt unterstützt. Jede Phase bekommt eigene Spannung, Strom und Leistung, Leistung zeigt die Summe, und die ins Netz eingespeiste Energie hat einen eigenen Zähler. Das Pairing erkennt sie; ein vorher angelegter Zähler muss neu angelernt werden. Danke an Danny Daniels für die Messwerte."
+  },
   "1.0.300": {
     "en": "Memory leak fixed: every status request a device never answered stayed in memory until its connection was dropped. With many devices that only push, memory grew steadily until Homey restarted the app. An unanswered request is now released after 15 seconds. Thanks to Morten Madsen for the analysis.",
     "de": "Speicherleck behoben: Jede Statusabfrage, die ein Gerät nie beantwortete, blieb im Speicher, bis seine Verbindung abgebaut wurde. Bei vielen Geräten, die nur von sich aus melden, wuchs der Speicher stetig, bis Homey die App neu startete. Eine unbeantwortete Abfrage wird jetzt nach 15 Sekunden freigegeben. Danke an Morten Madsen für die Analyse."

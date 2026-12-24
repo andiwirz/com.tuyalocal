@@ -7,6 +7,7 @@ const { describeConnectFailure } = require('../../lib/connectFailure');
 const { detectProtocolVersion } = require('../../lib/autoDetect');
 const { scanNetwork }           = require('../../lib/networkScan');
 const { detectViaCloud, guessedDefaults, shiftedEnergyBlock } = require('../../lib/dpCodeMap');
+const { siehtNachPhaseAus }      = require('../../lib/phasenPaket');
 
 // Defaults are the classic Tuya metering block, which is what the reported meter
 // uses and what the majority of single-phase devices in the tuya-local catalogue
@@ -20,6 +21,10 @@ const DEFAULT_DPS = {
   dp_voltage:     20,
   dp_fault:       26,
   dp_power_factor: 0,
+  dp_phase_a:      0,
+  dp_phase_b:      0,
+  dp_phase_c:      0,
+  dp_energy_exported: 0,
 };
 
 // The manufacturer's own names, which is the only evidence that actually identifies
@@ -34,6 +39,10 @@ const CLOUD_CODE_MAP = {
                     'total_forward_energy', 'energy'],
   dp_power_factor: ['power_factor', 'powerfactor_a'],
   dp_fault:        ['fault', 'alarm_set_1'],
+  dp_phase_a:      ['phase_a'],
+  dp_phase_b:      ['phase_b'],
+  dp_phase_c:      ['phase_c'],
+  dp_energy_exported: ['reverse_energy_total', 'energy_reverse', 'total_reverse_energy'],
 };
 
 class EnergyMeterDriver extends Homey.Driver {
@@ -51,8 +60,13 @@ class EnergyMeterDriver extends Homey.Driver {
 
     this.homey.flow.getConditionCard('meter_current_above')
       .registerRunListener(async (args) => {
-        const a = args.device.getCapabilityValue('measure_current');
-        return typeof a === 'number' && a > Number(args.amps);
+        // A three-phase meter has no single current: then the highest phase, which is
+        // what a card asking "is the current above 16 A" is there to catch.
+        const werte = ['measure_current', 'measure_current.l1', 'measure_current.l2', 'measure_current.l3']
+          .filter((cap) => args.device.hasCapability(cap))
+          .map((cap) => args.device.getCapabilityValue(cap))
+          .filter((a) => typeof a === 'number');
+        return werte.length > 0 && Math.max(...werte) > Number(args.amps);
       });
 
     this.homey.flow.getConditionCard('meter_fault_is_active')
@@ -104,6 +118,34 @@ class EnergyMeterDriver extends Homey.Driver {
    */
   _detectDps(dps) {
     const result = {};
+
+    // Packed phases first: three base64 values of 7 or 8 bytes on 6 / 7 / 8 (or one,
+    // on 6) cannot be anything else, and such a meter has none of the conventional
+    // block - on the reported SDM01, 17 to 19 are an alarm setting and a serial
+    // number, and DP 54, a setting of 2160, was taken for a mains voltage of 216 V.
+    // So the plain measurements are switched off rather than left at their defaults.
+    // DP 1 and 23 are the forward and reverse totals on this category (Tuya zndb:
+    // forward_energy_total, reverse_energy_total), confirmed against that meter's app
+    // to the hundredth: 15730 against 157.30 kWh returned.
+    const phasen = [6, 7, 8].filter((dp) => siehtNachPhaseAus(dps[dp]));
+    if (phasen.includes(6)) {
+      Object.assign(result, {
+        dp_phase_a: 6,
+        dp_phase_b: phasen.includes(7) ? 7 : 0,
+        dp_phase_c: phasen.includes(8) ? 8 : 0,
+        dp_power: 0, dp_voltage: 0, dp_current: 0,
+        dp_energy: typeof dps[1] === 'number' ? 1 : 0,
+        dp_energy_exported: typeof dps[23] === 'number' ? 23 : 0,
+        dp_fault: typeof dps[9] === 'number' ? 9 : 0,
+      });
+      const bools = Object.entries(dps)
+        .filter(([, v]) => typeof v === 'boolean')
+        .map(([k]) => parseInt(k, 10));
+      // Only DP 16 is the switch on this category; the reported meter's DP 12 is a
+      // boolean too, and not one.
+      if (bools.includes(16)) result.dp_switch = 16;
+      return result;
+    }
 
     const bools = Object.entries(dps)
       .filter(([, v]) => typeof v === 'boolean')
@@ -234,7 +276,8 @@ class EnergyMeterDriver extends Homey.Driver {
       // So a meter paired without Cloud Lookup, whose data points are not the
       // conventional block, ends up with no readings at all. Better to say that here
       // than to hand over a silent device.
-      const reads = ['dp_power', 'dp_voltage', 'dp_current']
+      // A packed phase carries all three, so it counts as having found them.
+      const reads = ['dp_power', 'dp_voltage', 'dp_current', 'dp_phase_a']
         .filter((k) => Number(detected[k]) > 0
           && Object.prototype.hasOwnProperty.call(collectedDps, String(detected[k])));
       if (reads.length === 0) {
@@ -243,7 +286,8 @@ class EnergyMeterDriver extends Homey.Driver {
           + 'cannot say which is which — set up Cloud Lookup (Settings → Cloud Lookup) '
           + 'and pair again, or read the numbers off the DP Debug tab and enter them in '
           + 'the device settings by hand.');
-      } else if (Object.keys(cloudDps || {}).length === 0 && reads.length < 3) {
+      } else if (Object.keys(cloudDps || {}).length === 0 && reads.length < 3
+        && !reads.includes('dp_phase_a')) {
         this.log(`Only ${reads.length} of the three measurements were identified `
           + '(power, voltage, current). Cloud Lookup resolves the rest by name; without '
           + 'it the remaining data points have to be entered by hand.');
