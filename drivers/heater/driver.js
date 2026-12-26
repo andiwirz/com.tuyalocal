@@ -155,6 +155,9 @@ class HeaterDriver extends Homey.Driver {
 
     // Diese Capabilities sind von der App definiert, und dafuer erzeugt Homey
     // keine Karten - ohne die hier gab es das Bedienelement nur auf der Kachel.
+    this.homey.flow.getActionCard('heater_calibrate_room_temp')
+      .registerRunListener(async (args) => args.device.kalibriereRaumtemperatur(args.temperature));
+
     this.homey.flow.getActionCard('heater_set_timer')
       .registerRunListener(async (args) => {
         if (!args.device.hasCapability('countdown_timer')) return;

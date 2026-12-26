@@ -206,6 +206,12 @@ class HeaterDevice extends BaseTuyaDevice {
         continue;
       }
 
+      // ── Raumtemperatur-Kalibrierung: nur gesendet, keine Kachel. Sonst stuende
+      // jede Meldung als "Unknown DP" im Protokoll.
+      if (settings.dp_room_temp_calibration > 0 && dp === settings.dp_room_temp_calibration) {
+        continue;
+      }
+
       // ── All other DPs ──────────────────────────────────────────────────────
       const entry = DP_PROFILE.find((e) => {
         const dpNum = settings[e.settingKey];
@@ -252,6 +258,29 @@ class HeaterDevice extends BaseTuyaDevice {
   }
 
   // ── Homey lifecycle ──────────────────────────────────────────────────────────
+
+  /**
+   * Teilt dem Geraet mit, welche Temperatur im Raum tatsaechlich herrscht.
+   *
+   * Gemeldet von Danny Daniels (LSC Glass Panel Heater): kein Versatz wie -3...+3,
+   * sondern der wahre Wert. Die Tuya-App fragt "Confirm to change the room
+   * temperature?", DP 106 ging von 22 auf 25, und die gemessene Temperatur auf DP 3
+   * sprang von 21 auf 25 - das Geraet rechnet die Korrektur selbst. Darum eine
+   * Flow-Aktion und keine Einstellung: der Wert gilt im Moment des Kalibrierens.
+   *
+   * Wirft, wenn der DP fehlt: ein Flow, der Erfolg meldet und nichts tut, faellt
+   * erst viel zu spaet auf.
+   */
+  async kalibriereRaumtemperatur(temperatur) {
+    const dp = Number(this.getSetting('dp_room_temp_calibration'));
+    if (!(dp > 0)) {
+      throw new Error(this.homey.__('errors.dpNotConfigured', { setting: 'dp_room_temp_calibration' }));
+    }
+    const divisor = this.getSetting('temp_divisor') || 1;
+    const roh = Math.round(Number(temperatur) * divisor);
+    this.log(`Room temperature calibrated to ${temperatur} °C (DP ${dp} = ${roh})`);
+    return this._set(dp, roh);
+  }
 
   async onSettings({ changedKeys }) {
     const connectionKeys = ['ip', 'device_id', 'local_key', 'version'];

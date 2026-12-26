@@ -13413,6 +13413,39 @@
         ]
       },
       {
+        "id": "heater_calibrate_room_temp",
+        "title": {
+          "en": "Calibrate heater room temperature",
+          "de": "Raumtemperatur der Heizung kalibrieren"
+        },
+        "titleFormatted": {
+          "en": "Calibrate heater room temperature to [[temperature]] °C",
+          "de": "Raumtemperatur der Heizung auf [[temperature]] °C kalibrieren"
+        },
+        "hint": {
+          "en": "Tells the heater the actual room temperature, so it corrects its own reading. Requires the Room Temperature Calibration DP in the device settings.",
+          "de": "Teilt der Heizung die tatsächliche Raumtemperatur mit, damit sie ihre Messung selbst korrigiert. Braucht den Raumtemperatur-Kalibrierung DP in den Geräteeinstellungen."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=heater"
+          },
+          {
+            "name": "temperature",
+            "type": "number",
+            "min": 0,
+            "max": 50,
+            "step": 0.5,
+            "title": {
+              "en": "Temperature (°C)",
+              "de": "Temperatur (°C)"
+            }
+          }
+        ]
+      },
+      {
         "id": "heater_set_timer",
         "title": {
           "en": "Set heater timer",
@@ -22674,6 +22707,22 @@
               "hint": {
                 "en": "DP for current temperature reading. Set to 0 to disable.",
                 "de": "DP für die aktuelle Temperatur. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_room_temp_calibration",
+              "type": "number",
+              "label": {
+                "en": "Room Temperature Calibration DP",
+                "de": "Raumtemperatur-Kalibrierung DP"
+              },
+              "value": 0,
+              "min": 0,
+              "max": 255,
+              "step": 1,
+              "hint": {
+                "en": "DP that takes the actual room temperature, so the heater corrects its own reading (e.g. DP 106 on an LSC Glass Panel Heater). Used by the flow card \"Calibrate heater room temperature\". 0 = disabled.",
+                "de": "DP, der die tatsächliche Raumtemperatur entgegennimmt, damit die Heizung ihre Messung selbst korrigiert (z.B. DP 106 bei einem LSC Glass Panel Heater). Verwendet von der Flow-Karte \"Raumtemperatur der Heizung kalibrieren\". 0 = deaktiviert."
               }
             },
             {

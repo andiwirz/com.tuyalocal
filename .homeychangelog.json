@@ -1,4 +1,8 @@
 {
+  "1.0.303": {
+    "en": "Heater: new flow card 'Calibrate heater room temperature to … °C' for heaters that correct their sensor when told the actual room temperature. Enter the DP for it in the device settings (Room Temperature Calibration DP, e.g. 106 on an LSC Glass Panel Heater). Thanks to Danny Daniels for finding it.",
+    "de": "Heizung: Neue Flow-Karte 'Raumtemperatur der Heizung auf … °C kalibrieren' für Heizungen, die ihren Sensor korrigieren, wenn man ihnen die tatsächliche Raumtemperatur mitteilt. Den DP dafür in den Geräteeinstellungen eintragen (Raumtemperatur-Kalibrierung DP, z.B. 106 bei einem LSC Glass Panel Heater). Danke an Danny Daniels fürs Herausfinden."
+  },
   "1.0.302": {
     "en": "Air Conditioner: the measured temperature can have a divisor of its own (Current Temperature Divisor), for units that send the target as 220 for 22.0 °C but the room temperature as 22. 0 keeps the shared Temperature Divisor, so existing devices are unchanged. Pairing recognises this on DP 2 and 3, and Fix It → Check measurement scaling sets both from the specification. Thanks to Timo K for the suggestion.",
     "de": "Klimaanlage: Die gemessene Temperatur kann einen eigenen Divisor bekommen (Divisor aktuelle Temperatur), für Geräte, die das Ziel als 220 für 22,0 °C senden, die Raumtemperatur aber als 22. 0 behält den gemeinsamen Temperaturdivisor, bestehende Geräte bleiben also unverändert. Das Pairing erkennt das bei DP 2 und 3, und Fix It → Skalierung prüfen setzt beide aus der Spezifikation. Danke an Timo K für den Vorschlag."

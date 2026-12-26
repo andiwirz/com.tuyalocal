@@ -623,6 +623,7 @@ Same settings as Dehumidifier (IP, Device ID, Local Key, Protocol Version, Polli
 | `dp_onoff` |  | `onoff` | boolean | 1 | — |
 | `dp_target_temp` |  | `target_temperature` | number | 2 | — |
 | `dp_current_temp` |  | `measure_temperature` | number | 0 | ✓ `0` = disabled |
+| `dp_room_temp_calibration` |  | — (flow card) | number, write — takes the actual room temperature, the heater corrects its own reading. Since 1.0.303 | 0 | ✓ `0` = disabled |
 | `dp_work_state` |  | `heater_active` | enum, read-only — `heating` and `working` count as heating; `no_heating`, `standby` and anything else as idle | 0 | ✓ `0` = disabled |
 | `dp_mode` | <img src="assets/capabilities/mode.svg" height="24"> | `mode` | enum | 0 | ✓ `0` = disabled |
 | `dp_oscillate` | <img src="assets/capabilities/oscillate.svg" height="24"> | `oscillate` | boolean | 0 | ✓ `0` = disabled |
@@ -639,6 +640,10 @@ Same settings as Dehumidifier (IP, Device ID, Local Key, Protocol Version, Polli
 | `temp_min` | Minimum target temperature (°C) | 5 |
 | `temp_max` | Maximum target temperature (°C) | 35 |
 | `temp_step` | Step size for the temperature slider (°C) | 1 |
+
+#### Room Temperature Calibration
+
+Some heaters calibrate their sensor by being told the actual room temperature, not by an offset. On an LSC Glass Panel Heater, setting 25 °C in the Tuya app wrote 25 to DP 106, and the measured temperature on DP 3 jumped from 21 to 25. Enter that DP in **`dp_room_temp_calibration`** and use the flow card **Calibrate heater room temperature to … °C**. `temp_divisor` applies. Pairing cannot find this DP, since it is manufacturer-specific: change the value in the Tuya app while DP Debug is open and see which DP moves.
 
 #### Mode Values
 
@@ -2520,6 +2525,7 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 | Set heater target temperature | Configurable min/max/step |
 | Set heater child lock | on / off — requires `dp_child_lock` > 0 |
 | Set heater timer | Countdown, `cancel` or 1–24 h — requires `dp_countdown_timer` > 0 |
+| Calibrate heater room temperature | Sends the actual room temperature — requires `dp_room_temp_calibration` > 0 (since 1.0.303) |
 | Set heating level | The element's power step — requires `dp_heat_level` > 0 |
 | Force heater reconnect | Drops and re-establishes the TCP connection |
 | Refresh heater values | Triggers an immediate GET request |
