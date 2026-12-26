@@ -182,10 +182,13 @@ class AirConditionerDriver extends Homey.Driver {
     return { codeMap: CLOUD_CODE_MAP, enumValuesMap: CLOUD_ENUM_VALUES_MAP };
   }
 
-  // One divisor serves both temperatures — see the note in findScaleMismatch about a
-  // specification that declares different scales for target and measured.
+  // The measured temperature has a divisor of its own, so a specification that declares
+  // different scales for target and measured sets both instead of reporting a conflict.
   getScaleMaps() {
-    return { dp_target_temp: { setting: 'temp_divisor', kind: 'divisor' }, dp_current_temp: { setting: 'temp_divisor', kind: 'divisor' } };
+    return {
+      dp_target_temp:  { setting: 'temp_divisor', kind: 'divisor' },
+      dp_current_temp: { setting: 'current_temp_divisor', kind: 'divisor' },
+    };
   }
 
   async onPair(session) {
@@ -314,6 +317,7 @@ class AirConditionerDriver extends Homey.Driver {
       dp_countdown_left:   0,
       dp_fault:            20,
       temp_divisor:        1,
+      current_temp_divisor: 0,
       mode_values:         'cool,heat,auto,dry,fan',
       fan_speed_values:    'auto,low,medium,high,turbo',
       swing_values:        'off,on',
@@ -375,7 +379,27 @@ class AirConditionerDriver extends Homey.Driver {
     const tempCandidates = numDps.filter((d) => d.val >= 16 && d.val <= 50);   // direct °C
     const tempX10        = numDps.filter((d) => d.val >= 160 && d.val <= 500); // ×10 scaled
 
-    if (tempX10.length >= 1 && tempCandidates.length === 0) {
+    // Target and measured on the usual DP 2 and 3, but scaled differently: reported as
+    // target 220 for 22.0 °C next to a measured 22. The checks below would take the
+    // measured one for the target, and a single divisor gets one of them wrong.
+    const roh2 = numDps.find((d) => d.dp === 2)?.val;
+    const roh3 = numDps.find((d) => d.dp === 3)?.val;
+    const zielX10   = roh2 >= 160 && roh2 <= 500;
+    const zielGanz  = roh2 >= 16  && roh2 <= 50;
+    const istGanz   = roh3 >= -10 && roh3 <= 60;
+    const istX10    = roh3 >= 100 && roh3 <= 600;
+
+    if (zielX10 && istGanz) {
+      result.dp_target_temp       = 2;
+      result.dp_current_temp      = 3;
+      result.temp_divisor         = 10;
+      result.current_temp_divisor = 1;
+    } else if (zielGanz && istX10) {
+      result.dp_target_temp       = 2;
+      result.dp_current_temp      = 3;
+      result.temp_divisor         = 1;
+      result.current_temp_divisor = 10;
+    } else if (tempX10.length >= 1 && tempCandidates.length === 0) {
       result.temp_divisor = 10;
       const sorted = [...tempX10].sort((a, b) => a.dp - b.dp);
       if (sorted[0]) result.dp_target_temp  = sorted[0].dp;

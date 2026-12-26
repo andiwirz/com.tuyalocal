@@ -1,4 +1,8 @@
 {
+  "1.0.302": {
+    "en": "Air Conditioner: the measured temperature can have a divisor of its own (Current Temperature Divisor), for units that send the target as 220 for 22.0 °C but the room temperature as 22. 0 keeps the shared Temperature Divisor, so existing devices are unchanged. Pairing recognises this on DP 2 and 3, and Fix It → Check measurement scaling sets both from the specification. Thanks to Timo K for the suggestion.",
+    "de": "Klimaanlage: Die gemessene Temperatur kann einen eigenen Divisor bekommen (Divisor aktuelle Temperatur), für Geräte, die das Ziel als 220 für 22,0 °C senden, die Raumtemperatur aber als 22. 0 behält den gemeinsamen Temperaturdivisor, bestehende Geräte bleiben also unverändert. Das Pairing erkennt das bei DP 2 und 3, und Fix It → Skalierung prüfen setzt beide aus der Spezifikation. Danke an Timo K für den Vorschlag."
+  },
   "1.0.301": {
     "en": "Energy Meter: three-phase meters and meters that pack each phase into one data point (usually DP 6, 7, 8) are now supported. Each phase gets its own voltage, current and power, Power shows the total, and energy returned to the grid has its own counter. Pairing recognises them; a meter paired before has to be paired again. Thanks to Danny Daniels for the readings.",
     "de": "Energiezähler: Dreiphasige Zähler und Zähler, die jede Phase in einen Datenpunkt packen (meist DP 6, 7, 8), werden jetzt unterstützt. Jede Phase bekommt eigene Spannung, Strom und Leistung, Leistung zeigt die Summe, und die ins Netz eingespeiste Energie hat einen eigenen Zähler. Das Pairing erkennt sie; ein vorher angelegter Zähler muss neu angelernt werden. Danke an Danny Daniels für die Messwerte."

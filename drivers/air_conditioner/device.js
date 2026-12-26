@@ -185,6 +185,9 @@ class AirConditionerDevice extends BaseTuyaDevice {
   async _handleDps(dps) {
     const settings = this.getSettings();
     const divisor  = settings.temp_divisor || 1;
+    // Manche Geraete skalieren Ziel und gemessene Temperatur verschieden (gemeldet:
+    // Ziel 220 fuer 22,0 Grad, gemessen 22). 0 = derselbe Teiler wie das Ziel.
+    const divisorIst = settings.current_temp_divisor || divisor;
     let   changed  = false;
 
     // ── Lazy optional-DP discovery ───────────────────────────────────────────
@@ -222,7 +225,7 @@ class AirConditionerDevice extends BaseTuyaDevice {
       // ── Current (measured) temperature ─────────────────────────────────────
       if (settings.dp_current_temp > 0 && dp === settings.dp_current_temp) {
         if (this.hasCapability('measure_temperature')) {
-          await this.setCapabilityValue('measure_temperature', Number(value) / divisor).catch(() => {});
+          await this.setCapabilityValue('measure_temperature', Number(value) / divisorIst).catch(() => {});
         }
         continue;
       }
@@ -297,6 +300,19 @@ class AirConditionerDevice extends BaseTuyaDevice {
       this._scheduleStoreSave();
       this._writeDpSnapshot();
     }
+  }
+
+  /**
+   * Die gemessene Temperatur haengt an zwei Teilern: am eigenen und, solange der auf 0
+   * steht, am gemeinsamen. getScaleMaps() kennt fuer jeden DP nur einen - also hier der
+   * zweite, damit ein geaenderter Temperaturteiler auch sie sofort neu rechnet.
+   */
+  _umrechnungen() {
+    const paare = super._umrechnungen();
+    if (!paare.some(([dpKey, skala]) => dpKey === 'dp_current_temp' && skala === 'temp_divisor')) {
+      paare.push(['dp_current_temp', 'temp_divisor']);
+    }
+    return paare;
   }
 
   // ── Homey lifecycle ───────────────────────────────────────────────────────

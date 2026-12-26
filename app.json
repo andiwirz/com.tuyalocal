@@ -20098,6 +20098,21 @@
               "max": 100
             },
             {
+              "id": "current_temp_divisor",
+              "type": "number",
+              "label": {
+                "en": "Current Temperature Divisor",
+                "de": "Divisor aktuelle Temperatur"
+              },
+              "value": 0,
+              "hint": {
+                "en": "Divisor for the measured temperature only, for devices that scale it differently from the target (e.g. target 220 for 22.0 °C, measured 22). 0 = use the Temperature Divisor.",
+                "de": "Divisor nur für die gemessene Temperatur, für Geräte, die sie anders skalieren als die Zieltemperatur (z.B. Ziel 220 für 22,0 °C, gemessen 22). 0 = Temperaturdivisor verwenden."
+              },
+              "min": 0,
+              "max": 100
+            },
+            {
               "id": "temp_step",
               "type": "number",
               "label": {

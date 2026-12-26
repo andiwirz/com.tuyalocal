@@ -366,6 +366,13 @@ Same settings as Dehumidifier (IP, Device ID, Local Key, Protocol Version, Polli
 
 Some AC units send temperatures multiplied by 10 (e.g. `220` = 22.0 °C). The driver auto-detects this during pairing. If the displayed temperature is still 10× too high, set **`temp_divisor = 10`** in device settings.
 
+| Setting | Description | Default |
+|---|---|---|
+| `temp_divisor` | Divides the raw target temperature, and the measured one unless the next setting is used | 10 (auto-detected) |
+| `current_temp_divisor` | Divisor for the **measured temperature only**, since 1.0.302. For units that scale the two differently, e.g. target `220` for 22.0 °C but measured `22`: set `temp_divisor = 10` and this to `1`. `0` = use `temp_divisor` | 0 |
+
+Pairing recognises the mixed case on DP 2 and 3 and sets both. With Cloud Lookup set up, **Fix It → Check measurement scaling** sets both from the specification.
+
 #### Mode & Fan Speed Values
 
 | Setting | Default |
@@ -3313,6 +3320,7 @@ same state, under `state`.
 | Smart Plug power reading is 10× off | Wrong power scale | Change **Power Scale** setting to ×0.1 |
 | Energy (kWh) shows `—` or never updates | `dp_energy` set to 17 but device sends delta locally | Set `dp_energy = 0` — app will compute kWh from power readings |
 | AC / Heater temperature is 10× too high | Device sends ×10 scaled values | Set `temp_divisor = 10` in device settings |
+| AC target temperature correct but room temperature 10× too low or too high | The unit scales target and measured temperature differently | Set **Current Temperature Divisor** (`current_temp_divisor`) for the measured one, e.g. `temp_divisor = 10` and `current_temp_divisor = 1` (since 1.0.302) |
 | Temperature is 10× too low — 18 °C shows as 1.8 | The device sends whole degrees, the divisor expects tenths | Set `temp_divisor` to `1`. A changed divisor or scale applies as soon as you save, from the last reported value. With Cloud Lookup set up, **Fix It → Check measurement scaling** reads the right one from the specification |
 | Heat pump target temp correct but measured temp is 10× too high | Asymmetric DP scaling (e.g. Weau): target DP is raw °C but measured DP is ×10 | Set **Measured Temperature Divisor (override)** (`current_temp_divisor`) to `10`, leave the main `temp_divisor` at `1` |
 | Mode / fan picker shows wrong options | `mode_values` / `fan_speed_values` mismatch | Update values in device settings, then restart the Tuya Local app |
