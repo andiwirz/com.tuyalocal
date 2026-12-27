@@ -16,6 +16,10 @@ const DP_PROFILE = [
   { settingKey: 'dp_water_empty',      capability: 'alarm_water',         transform: (v) => Boolean(v),     settable: false               },
   { settingKey: 'dp_temperature',      capability: 'measure_temperature', transform: (v) => Number(v),      settable: false               },
   { settingKey: 'dp_anion',            capability: 'anion',               transform: (v) => Boolean(v),     settable: true                },
+  { settingKey: 'dp_mood_light',       capability: 'mood_light',          transform: (v) => Boolean(v),     settable: true                },
+  { settingKey: 'dp_sound',            capability: 'sound',               transform: (v) => Boolean(v),     settable: true                },
+  { settingKey: 'dp_sleep',            capability: 'sleep_mode',          transform: (v) => Boolean(v),     settable: true                },
+  { settingKey: 'dp_heat',             capability: 'heat',                transform: (v) => Boolean(v),     settable: true                },
 ];
 
 const OPTIONAL_CAPABILITIES = [
@@ -24,6 +28,10 @@ const OPTIONAL_CAPABILITIES = [
   { setting: 'dp_fan_speed',       capability: 'fan_speed'           },
   { setting: 'dp_temperature',     capability: 'measure_temperature' },
   { setting: 'dp_anion',           capability: 'anion'               },
+  { setting: 'dp_mood_light',      capability: 'mood_light'          },
+  { setting: 'dp_sound',           capability: 'sound'               },
+  { setting: 'dp_sleep',           capability: 'sleep_mode'          },
+  { setting: 'dp_heat',            capability: 'heat'                },
   { setting: 'dp_child_lock',      capability: 'child_lock'          },
   { setting: 'dp_countdown_timer', capability: 'countdown_timer'     },
   { setting: 'dp_countdown_left',  capability: 'countdown_left'      },
@@ -54,6 +62,10 @@ class HumidifierDevice extends BaseTuyaDevice {
     // meldet es zusaetzlich einen echten Wechsel an die Flow-Karte.
     this._registerChangeTriggers({
       child_lock: 'humidifier_child_lock_changed',
+      mood_light: 'humidifier_mood_light_changed',
+      sound:      'humidifier_sound_changed',
+      sleep_mode: 'humidifier_sleep_mode_changed',
+      heat:       'humidifier_heat_changed',
     });
 
     // ── Capability listeners ─────────────────────────────────────────────────

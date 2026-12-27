@@ -591,6 +591,10 @@ Same settings as Dehumidifier (IP, Device ID, Local Key, Protocol Version, Polli
 | `dp_countdown_left` | <img src="assets/capabilities/countdown_left.svg" height="24"> | `countdown_left` | number | 0 | ✓ `0` = disabled |
 | `dp_temperature` |  | `measure_temperature` | number | 0 | Divided by `temp_divisor` (`1`, `10` or `100`, default `10`). Pairing sets it from the specification's decimal places, or else from the reported value: up to 60 is whole degrees · ✓ `0` = disabled |
 | `dp_anion` | <img src="assets/capabilities/anion.svg" height="24"> | `anion` | boolean | 0 | ✓ `0` = disabled |
+| `dp_mood_light` | <img src="assets/capabilities/light_bulb.svg" height="24"> | `mood_light` | boolean | 0 | ✓ `0` = disabled (common: `5`) |
+| `dp_sound` | <img src="assets/capabilities/alarm_volume.svg" height="24"> | `sound` | boolean | 0 | ✓ `0` = disabled (common: `8`) |
+| `dp_sleep` | <img src="assets/capabilities/sleep_mode.svg" height="24"> | `sleep_mode` | boolean | 0 | ✓ `0` = disabled (common: `16`) |
+| `dp_heat` | <img src="assets/capabilities/heater_active.svg" height="24"> | `heat` | boolean | 0 | ✓ `0` = disabled (common: `26`) |
 
 > **Note:** `alarm_water` for a humidifier indicates that the water tank is **empty** (refill needed), as opposed to the dehumidifier where it means the tank is full.
 
@@ -2452,6 +2456,10 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 | Humidifier disconnected | — | — |
 | Humidifier data point changed | — | `dp` (string), `value` (string) |
 | Humidifier child lock switched | `enabled` as a filter — pick *turned on* or *turned off* | — |
+| Humidifier mood light switched | `enabled` as a filter — pick *turned on* or *turned off* | — |
+| Humidifier sound switched | `enabled` as a filter — pick *turned on* or *turned off* | — |
+| Humidifier sleep mode switched | `enabled` as a filter — pick *turned on* or *turned off* | — |
+| Humidifier heat switched | `enabled` as a filter — pick *turned on* or *turned off* | — |
 
 #### Conditions
 
@@ -2462,6 +2470,10 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 | Humidity is / is not below [value] % |
 | Water tank is / is not empty |
 | Humidifier child lock is / is not on |
+| Humidifier mood light is / is not on |
+| Humidifier sound is / is not on |
+| Humidifier sleep mode is / is not on |
+| Humidifier heat is / is not on |
 
 #### Actions
 
@@ -2471,6 +2483,10 @@ fan: sub-capabilities (`onoff.fan`, `dim.fan`) and app-defined capabilities (`fa
 | Set humidifier mode | auto / manual / normal / sleep / eco / boost |
 | Set humidifier fan speed | low / medium / high / auto |
 | Set humidifier ioniser | on / off — requires `dp_anion` > 0 |
+| Set humidifier mood light | on / off — requires `dp_mood_light` > 0 |
+| Set humidifier sound | on / off — requires `dp_sound` > 0 |
+| Set humidifier sleep mode | on / off — requires `dp_sleep` > 0 |
+| Set humidifier heat | on / off — requires `dp_heat` > 0 |
 | Set humidifier child lock | on / off — requires `dp_child_lock` > 0 |
 | Set humidifier timer | Countdown, `cancel` or 1–24 h — requires `dp_countdown_timer` > 0 |
 | Force humidifier reconnect | Drops and re-establishes the TCP connection |
