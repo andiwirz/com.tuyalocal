@@ -702,6 +702,58 @@
       "insights": false,
       "icon": "/assets/capabilities/anion.svg"
     },
+    "mood_light": {
+      "type": "boolean",
+      "title": {
+        "en": "Mood Light",
+        "de": "Stimmungslicht"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capabilities/light_bulb.svg"
+    },
+    "sound": {
+      "type": "boolean",
+      "title": {
+        "en": "Sound",
+        "de": "Ton"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capabilities/alarm_volume.svg"
+    },
+    "sleep_mode": {
+      "type": "boolean",
+      "title": {
+        "en": "Sleep Mode",
+        "de": "Schlafmodus"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capabilities/sleep_mode.svg"
+    },
+    "heat": {
+      "type": "boolean",
+      "title": {
+        "en": "Heat",
+        "de": "Heizung"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capabilities/heater_active.svg"
+    },
     "self_clean": {
       "type": "boolean",
       "title": {
@@ -5994,6 +6046,174 @@
         ]
       },
       {
+        "id": "humidifier_mood_light_changed",
+        "title": {
+          "en": "Humidifier mood light switched",
+          "de": "Luftbefeuchter: Stimmungslicht umgeschaltet"
+        },
+        "titleFormatted": {
+          "en": "Humidifier mood light was [[enabled]]",
+          "de": "Luftbefeuchter: Stimmungslicht [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Mood light",
+              "de": "Stimmungslicht"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "turned on",
+                  "de": "eingeschaltet"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "turned off",
+                  "de": "ausgeschaltet"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_sound_changed",
+        "title": {
+          "en": "Humidifier sound switched",
+          "de": "Luftbefeuchter: Ton umgeschaltet"
+        },
+        "titleFormatted": {
+          "en": "Humidifier sound was [[enabled]]",
+          "de": "Luftbefeuchter: Ton [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Sound",
+              "de": "Ton"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "turned on",
+                  "de": "eingeschaltet"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "turned off",
+                  "de": "ausgeschaltet"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_sleep_mode_changed",
+        "title": {
+          "en": "Humidifier sleep mode switched",
+          "de": "Luftbefeuchter: Schlafmodus umgeschaltet"
+        },
+        "titleFormatted": {
+          "en": "Humidifier sleep mode was [[enabled]]",
+          "de": "Luftbefeuchter: Schlafmodus [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Sleep mode",
+              "de": "Schlafmodus"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "turned on",
+                  "de": "eingeschaltet"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "turned off",
+                  "de": "ausgeschaltet"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_heat_changed",
+        "title": {
+          "en": "Humidifier heat switched",
+          "de": "Luftbefeuchter: Heizung umgeschaltet"
+        },
+        "titleFormatted": {
+          "en": "Humidifier heat was [[enabled]]",
+          "de": "Luftbefeuchter: Heizung [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Heat",
+              "de": "Heizung"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "turned on",
+                  "de": "eingeschaltet"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "turned off",
+                  "de": "ausgeschaltet"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "feeder_child_lock_changed",
         "title": {
           "en": "Feeder child lock switched",
@@ -8680,6 +8900,62 @@
         "title": {
           "en": "Humidifier child lock !{{is|is not}} on",
           "de": "Luftbefeuchter-Kindersicherung !{{ist|ist nicht}} an"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          }
+        ]
+      },
+      {
+        "id": "humidifier_mood_light_is_on",
+        "title": {
+          "en": "Humidifier mood light !{{is|is not}} on",
+          "de": "Luftbefeuchter-Stimmungslicht !{{ist|ist nicht}} an"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          }
+        ]
+      },
+      {
+        "id": "humidifier_sound_is_on",
+        "title": {
+          "en": "Humidifier sound !{{is|is not}} on",
+          "de": "Luftbefeuchter-Ton !{{ist|ist nicht}} an"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          }
+        ]
+      },
+      {
+        "id": "humidifier_sleep_mode_is_on",
+        "title": {
+          "en": "Humidifier sleep mode !{{is|is not}} on",
+          "de": "Luftbefeuchter-Schlafmodus !{{ist|ist nicht}} an"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          }
+        ]
+      },
+      {
+        "id": "humidifier_heat_is_on",
+        "title": {
+          "en": "Humidifier heat !{{is|is not}} on",
+          "de": "Luftbefeuchter-Heizung !{{ist|ist nicht}} an"
         },
         "args": [
           {
@@ -13637,6 +13913,174 @@
             "title": {
               "en": "Ioniser",
               "de": "Ionisator"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "On",
+                  "de": "Ein"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "Off",
+                  "de": "Aus"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_set_mood_light",
+        "title": {
+          "en": "Set humidifier mood light",
+          "de": "Stimmungslicht des Luftbefeuchters setzen"
+        },
+        "titleFormatted": {
+          "en": "Set humidifier mood light [[enabled]]",
+          "de": "Stimmungslicht des Luftbefeuchters [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Mood light",
+              "de": "Stimmungslicht"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "On",
+                  "de": "Ein"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "Off",
+                  "de": "Aus"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_set_sound",
+        "title": {
+          "en": "Set humidifier sound",
+          "de": "Ton des Luftbefeuchters setzen"
+        },
+        "titleFormatted": {
+          "en": "Set humidifier sound [[enabled]]",
+          "de": "Ton des Luftbefeuchters [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Sound",
+              "de": "Ton"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "On",
+                  "de": "Ein"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "Off",
+                  "de": "Aus"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_set_sleep_mode",
+        "title": {
+          "en": "Set humidifier sleep mode",
+          "de": "Schlafmodus des Luftbefeuchters setzen"
+        },
+        "titleFormatted": {
+          "en": "Set humidifier sleep mode [[enabled]]",
+          "de": "Schlafmodus des Luftbefeuchters [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Sleep mode",
+              "de": "Schlafmodus"
+            },
+            "values": [
+              {
+                "id": "true",
+                "label": {
+                  "en": "On",
+                  "de": "Ein"
+                }
+              },
+              {
+                "id": "false",
+                "label": {
+                  "en": "Off",
+                  "de": "Aus"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humidifier_set_heat",
+        "title": {
+          "en": "Set humidifier heat",
+          "de": "Heizung des Luftbefeuchters setzen"
+        },
+        "titleFormatted": {
+          "en": "Set humidifier heat [[enabled]]",
+          "de": "Heizung des Luftbefeuchters [[enabled]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=humidifier"
+          },
+          {
+            "name": "enabled",
+            "type": "dropdown",
+            "title": {
+              "en": "Heat",
+              "de": "Heizung"
             },
             "values": [
               {
@@ -22296,6 +22740,58 @@
               "hint": {
                 "en": "DP for ioniser. Set to 0 to disable.",
                 "de": "DP für den Ionisator. 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_mood_light",
+              "type": "number",
+              "label": {
+                "en": "Mood Light DP",
+                "de": "Stimmungslicht DP"
+              },
+              "value": 0,
+              "hint": {
+                "en": "DP for mood light (e.g. 5). Set to 0 to disable.",
+                "de": "DP für das Stimmungslicht (z.B. 5). 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_sound",
+              "type": "number",
+              "label": {
+                "en": "Sound DP",
+                "de": "Ton DP"
+              },
+              "value": 0,
+              "hint": {
+                "en": "DP for sound / beep (e.g. 8). Set to 0 to disable.",
+                "de": "DP für Ton / Piepton (z.B. 8). 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_sleep",
+              "type": "number",
+              "label": {
+                "en": "Sleep Mode DP",
+                "de": "Schlafmodus DP"
+              },
+              "value": 0,
+              "hint": {
+                "en": "DP for sleep mode (e.g. 16). Set to 0 to disable.",
+                "de": "DP für den Schlafmodus (z.B. 16). 0 = deaktiviert."
+              }
+            },
+            {
+              "id": "dp_heat",
+              "type": "number",
+              "label": {
+                "en": "Heat (Warm Mist) DP",
+                "de": "Heizung (Warmer Nebel) DP"
+              },
+              "value": 0,
+              "hint": {
+                "en": "DP for warm mist / heating (e.g. 26). Set to 0 to disable.",
+                "de": "DP für warmen Nebel / Heizung (z.B. 26). 0 = deaktiviert."
               }
             }
           ]

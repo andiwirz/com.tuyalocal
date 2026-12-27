@@ -26,6 +26,10 @@ const CLOUD_CODE_MAP = {
   dp_temperature:      ['temp_current'],
   dp_water_empty:      ['lack_water', 'water_empty'],
   dp_anion:            ['anion'],
+  dp_mood_light:       ['moodlighting', 'switch_led', 'light', 'night_light'],
+  dp_sound:            ['switch_sound', 'sound', 'beep'],
+  dp_sleep:            ['sleep', 'sleep_mode'],
+  dp_heat:             ['heat', 'switch_heat', 'warm_mist', 'heating'],
 };
 
 // When the cloud spec confirms a DP maps to one of these settings, the DP's
@@ -112,6 +116,38 @@ class HumidifierDriver extends Homey.Driver {
         return args.device.triggerCapabilityListener('anion', enabled);
       });
 
+    this.homey.flow.getActionCard('humidifier_set_mood_light')
+      .registerRunListener(async (args) => {
+        if (!args.device.hasCapability('mood_light')) return;
+        const enabled = args.enabled === 'true';
+        await args.device.setCapabilityValue('mood_light', enabled);
+        return args.device.triggerCapabilityListener('mood_light', enabled);
+      });
+
+    this.homey.flow.getActionCard('humidifier_set_sound')
+      .registerRunListener(async (args) => {
+        if (!args.device.hasCapability('sound')) return;
+        const enabled = args.enabled === 'true';
+        await args.device.setCapabilityValue('sound', enabled);
+        return args.device.triggerCapabilityListener('sound', enabled);
+      });
+
+    this.homey.flow.getActionCard('humidifier_set_sleep_mode')
+      .registerRunListener(async (args) => {
+        if (!args.device.hasCapability('sleep_mode')) return;
+        const enabled = args.enabled === 'true';
+        await args.device.setCapabilityValue('sleep_mode', enabled);
+        return args.device.triggerCapabilityListener('sleep_mode', enabled);
+      });
+
+    this.homey.flow.getActionCard('humidifier_set_heat')
+      .registerRunListener(async (args) => {
+        if (!args.device.hasCapability('heat')) return;
+        const enabled = args.enabled === 'true';
+        await args.device.setCapabilityValue('heat', enabled);
+        return args.device.triggerCapabilityListener('heat', enabled);
+      });
+
     this.homey.flow.getActionCard('humidifier_set_child_lock')
       .registerRunListener(async (args) => {
         if (!args.device.hasCapability('child_lock')) return;
@@ -136,6 +172,38 @@ class HumidifierDriver extends Homey.Driver {
     this.homey.flow.getConditionCard('humidifier_child_lock_is_on')
       .registerRunListener(async (args) =>
         args.device.getCapabilityValue('child_lock') === true);
+
+    this.homey.flow.getDeviceTriggerCard('humidifier_mood_light_changed')
+      .registerRunListener(async (args, state) =>
+        String(args.enabled) === String(state.enabled));
+
+    this.homey.flow.getConditionCard('humidifier_mood_light_is_on')
+      .registerRunListener(async (args) =>
+        args.device.getCapabilityValue('mood_light') === true);
+
+    this.homey.flow.getDeviceTriggerCard('humidifier_sound_changed')
+      .registerRunListener(async (args, state) =>
+        String(args.enabled) === String(state.enabled));
+
+    this.homey.flow.getConditionCard('humidifier_sound_is_on')
+      .registerRunListener(async (args) =>
+        args.device.getCapabilityValue('sound') === true);
+
+    this.homey.flow.getDeviceTriggerCard('humidifier_sleep_mode_changed')
+      .registerRunListener(async (args, state) =>
+        String(args.enabled) === String(state.enabled));
+
+    this.homey.flow.getConditionCard('humidifier_sleep_mode_is_on')
+      .registerRunListener(async (args) =>
+        args.device.getCapabilityValue('sleep_mode') === true);
+
+    this.homey.flow.getDeviceTriggerCard('humidifier_heat_changed')
+      .registerRunListener(async (args, state) =>
+        String(args.enabled) === String(state.enabled));
+
+    this.homey.flow.getConditionCard('humidifier_heat_is_on')
+      .registerRunListener(async (args) =>
+        args.device.getCapabilityValue('heat') === true);
 
     this.homey.flow.getActionCard('humidifier_force_reconnect')
       .registerRunListener(async (args) => args.device.forceReconnect());
@@ -291,10 +359,16 @@ class HumidifierDriver extends Homey.Driver {
     const tempEntry = tempDps.filter((d) => !usedDps.has(d.dp))[0];
     const dp_temperature = tempEntry?.dp ?? 0;
 
+    const dp_mood_light = boolDps.some((d) => d.dp === 5 && !usedDps.has(d.dp)) ? 5 : 0;
+    const dp_sound      = boolDps.some((d) => d.dp === 8 && !usedDps.has(d.dp)) ? 8 : 0;
+    const dp_sleep      = boolDps.some((d) => d.dp === 16 && !usedDps.has(d.dp)) ? 16 : 0;
+    const dp_heat       = boolDps.some((d) => d.dp === 26 && !usedDps.has(d.dp)) ? 26 : 0;
+
     return {
       dp_onoff, dp_mode, dp_current_humidity, dp_target_humidity,
       dp_fan_speed, dp_countdown_timer, dp_countdown_left: 0,
       dp_child_lock: 0, dp_water_empty: 0, dp_temperature, dp_anion: 0,
+      dp_mood_light, dp_sound, dp_sleep, dp_heat,
       mode_values:      'auto,manual,normal,sleep,eco,boost',
       fan_speed_values: 'low,medium,middle,high,auto',
     };
