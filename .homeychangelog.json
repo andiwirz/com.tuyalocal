@@ -1,4 +1,8 @@
 {
+  "1.0.305": {
+    "en": "Fewer unanswered status requests: after every value a device sends by itself the app asked for the full status, even with Polling Interval 0. Devices that never answer these requests, such as tank level sensors, piled up thousands of them. The app now stops asking once a device has left two in a row unanswered while still sending data, until it reconnects. Thanks to MarcoV for the observation.",
+    "de": "Weniger unbeantwortete Statusabfragen: Nach jedem Wert, den ein Gerät von sich aus schickt, fragte die App den vollen Status ab, auch bei Abfrageintervall 0. Geräte, die solche Abfragen nie beantworten, etwa Füllstandssensoren, sammelten davon tausende an. Lässt ein Gerät zwei in Folge unbeantwortet, obwohl es selbst Daten schickt, fragt die App bis zum nächsten Neuverbinden nicht mehr nach. Danke an MarcoV für die Beobachtung."
+  },
   "1.0.304": {
     "en": "The Local Key in the device settings is now masked like a password, so it no longer shows in screenshots. The eye icon reveals it. Existing devices keep their key. Thanks to MarcoV for the suggestion.",
     "de": "Der Local Key in den Geräteeinstellungen wird jetzt wie ein Passwort verdeckt angezeigt und erscheint so nicht mehr auf Screenshots. Das Augen-Symbol zeigt ihn an. Bestehende Geräte behalten ihren Key. Danke an MarcoV für den Vorschlag."
