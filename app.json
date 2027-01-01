@@ -14953,7 +14953,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Local Key"
@@ -15524,7 +15524,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Local Key"
@@ -16274,7 +16274,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Local Key"
@@ -16840,7 +16840,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -17396,7 +17396,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -17872,7 +17872,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -18304,7 +18304,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -18795,7 +18795,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -19091,7 +19091,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -19847,7 +19847,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -20573,7 +20573,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -21279,7 +21279,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -21979,7 +21979,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -22493,7 +22493,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -23078,7 +23078,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -23542,7 +23542,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -24107,7 +24107,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -24543,7 +24543,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -25434,7 +25434,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -25934,7 +25934,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -26537,7 +26537,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -27131,7 +27131,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -27786,7 +27786,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -28958,7 +28958,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Lokaler Schlüssel"
@@ -29482,7 +29482,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Local Key"
@@ -30170,7 +30170,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Local Key"
@@ -30630,7 +30630,7 @@
             },
             {
               "id": "local_key",
-              "type": "text",
+              "type": "password",
               "label": {
                 "en": "Local Key",
                 "de": "Local Key"

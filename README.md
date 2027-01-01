@@ -85,7 +85,7 @@ when adding a device.
 
 - Homey Pro with firmware **≥ 12.13.0** — required by the EV Charger driver's `target_power` capability
 - Device reachable on your **local network**
-- **Device ID**, **Local Key** and **IP address** — see [How to get Device ID and Local Key](#how-to-get-device-id-and-local-key)
+- **Device ID**, **Local Key** and **IP address** — see [How to get Device ID and Local Key](#how-to-get-device-id-and-local-key). In the device settings the Local Key is masked like a password (since 1.0.304), so it does not show in screenshots; the eye icon reveals it
 
 ---
 
